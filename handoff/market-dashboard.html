@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Market Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #d9e0ea;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      font-weight: 720;
+    }
+
+    .subhead {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+    }
+
+    .control, .refresh {
+      min-height: 38px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 8px;
+      color: var(--text);
+    }
+
+    .control {
+      padding: 0 11px;
+    }
+
+    .refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .refresh:hover {
+      border-color: #aab7c8;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .card {
+      padding: 15px;
+      min-height: 144px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .label {
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+      .price {
+        font-size: 24px;
+        line-height: 1;
+        font-weight: 760;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+    #volumeChart {
+      display: block;
+      width: 100%;
+      height: 120px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      touch-action: none;
+      margin-top: 4px;
+    }
+
+    #volumeChart.hidden { display: none; }
+
+    #candleSymbolSelect {
+      font-size: 12px;
+      padding: 0 8px;
+      min-height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .mode-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      display: inline-block;
+    }
+
+    .change {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 740;
+      background: var(--panel-2);
+    }
+
+    .up { color: var(--green); background: rgba(22, 163, 74, 0.1); }
+    .down { color: var(--red); background: rgba(220, 38, 38, 0.1); }
+    .flat { color: var(--muted); }
+
+    .spark {
+      width: 100%;
+      height: 38px;
+      display: block;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .panel {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 760;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: currentColor;
+    }
+
+    .chart-wrap {
+      padding: 0 12px 12px;
+      position: relative;
+    }
+
+    #mainChart {
+      display: block;
+      width: 100%;
+      height: 520px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #mainChart:active {
+      cursor: grabbing;
+    }
+
+    .chart-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .range-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .range-button {
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .range-button:hover,
+    .range-button.active {
+      border-color: #9fb0c6;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    .view-label {
+      white-space: nowrap;
+    }
+
+    .mode-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    aside {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .side-section {
+      padding: 15px;
+    }
+
+    .side-section h2 {
+      margin: 0 0 11px;
+      font-size: 14px;
+      font-weight: 760;
+    }
+
+    .watch-row, .corr-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid #eef2f7;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .watch-row:first-of-type, .corr-row:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .watch-row strong, .corr-row strong {
+      color: var(--text);
+      font-weight: 730;
+      text-align: right;
+    }
+
+    .returns {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .returns th, .returns td {
+      padding: 8px 0;
+      border-top: 1px solid #eef2f7;
+      text-align: right;
+      color: var(--muted);
+    }
+
+    .returns th:first-child, .returns td:first-child {
+      text-align: left;
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .error {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      background: rgba(220, 38, 38, 0.08);
+      color: #991b1b;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .cards, .layout {
+        grid-template-columns: 1fr;
+      }
+
+      #mainChart {
+        height: 430px;
+      }
+
+      #volumeChart { height: 90px; }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        padding: 14px;
+      }
+
+      .toolbar, .status, .refresh, .control {
+        width: 100%;
+      }
+
+      .status, .refresh {
+        justify-content: center;
+      }
+
+      .card-top {
+        align-items: flex-start;
+      }
+
+      .price {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>Global Market Dashboard</h1>
+        <p class="subhead">Real-time overlay across US, Europe, and Asia-Pacific markets.</p>
+      </div>
+      <div class="toolbar">
+        <div class="status"><span class="dot"></span><span id="statusText">Loading market data</span></div>
+        <select id="barIntervalSelect" class="control" aria-label="Bar interval">
+          <option value="5m">5m bars</option>
+          <option value="15m">15m bars</option>
+          <option value="30m">30m bars</option>
+          <option value="60m">1h bars</option>
+          <option value="2h">2h bars</option>
+        </select>
+        <select id="refreshSelect" class="control" aria-label="Refresh interval">
+          <option value="60000">Refresh 1m</option>
+          <option value="300000">Refresh 5m</option>
+          <option value="0">Manual</option>
+        </select>
+        <button id="refreshButton" class="refresh" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div id="error" class="error"></div>
+    <section id="cards" class="cards" aria-label="Market cards"></section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="chartTitle" class="panel-title">Normalized overlay</h2>
+          <div id="legend" class="legend"></div>
+        </div>
+        <div class="chart-tools">
+          <div class="range-buttons" aria-label="Chart visible range">
+            <button class="range-button" type="button" data-range="2h">Last 2h</button>
+            <button class="range-button" type="button" data-range="4h">Last 4h</button>
+            <button class="range-button" type="button" data-range="8h">Last 8h</button>
+            <button class="range-button active" type="button" data-range="full">Full</button>
+          </div>
+          <div class="mode-control" aria-label="Chart y-axis mode">
+            <button class="range-button active" type="button" data-chart-style="overlay">Overlay</button>
+            <button class="range-button" type="button" data-chart-style="candlestick">Candlestick</button>
+            <span class="mode-divider"></span>
+            <button class="range-button active" type="button" data-chart-mode="normalized">Rebased 100</button>
+            <button class="range-button" type="button" data-chart-mode="raw">Raw levels</button>
+          </div>
+          <select id="candleSymbolSelect" class="control" aria-label="Candlestick symbol" style="display:none"></select>
+          <div id="viewLabel" class="view-label">Scroll chart to zoom · drag to pan</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="mainChart"></canvas>
+          <canvas id="volumeChart" class="hidden"></canvas>
+        </div>
+      </div>
+
+      <aside>
+        <div class="panel side-section">
+          <h2>Session Watch</h2>
+          <div id="watch"></div>
+        </div>
+        <div class="panel side-section">
+          <h2>Daily Return Correlation</h2>
+          <div id="corr"></div>
+        </div>
+        <div class="panel side-section">
+          <h2>Recent Session Returns</h2>
+          <table class="returns">
+            <thead>
+              <tr><th>Market</th><th>Last</th><th>Prior</th></tr>
+            </thead>
+            <tbody id="returnsBody"></tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    function initialBarInterval() {
+      const allowed = new Set(["5m", "15m", "30m", "60m", "2h"]);
+      const fromUrl = new URLSearchParams(window.location.search).get("interval");
+      const fromStorage = localStorage.getItem("marketDashboardInterval");
+      if (allowed.has(fromUrl)) return fromUrl;
+      if (allowed.has(fromStorage)) return fromStorage;
+      return "30m";
+    }
+
+    const state = {
+      data: null,
+      timer: null,
+      refreshMs: 60000,
+      barInterval: initialBarInterval(),
+      chartMode: localStorage.getItem("marketDashboardChartMode") || "normalized",
+      chartStyle: localStorage.getItem("marketDashboardChartStyle") || "overlay",
+      candlestickSymbol: localStorage.getItem("marketDashboardCandleSymbol") || "QQQ",
+      fullRange: null,
+      viewRange: null,
+      isPanning: false,
+      panStartX: 0,
+      panStartRange: null,
+    };
+
+    const els = {
+      statusText: document.getElementById("statusText"),
+      refreshButton: document.getElementById("refreshButton"),
+      refreshSelect: document.getElementById("refreshSelect"),
+      barIntervalSelect: document.getElementById("barIntervalSelect"),
+      error: document.getElementById("error"),
+      cards: document.getElementById("cards"),
+      legend: document.getElementById("legend"),
+      watch: document.getElementById("watch"),
+      corr: document.getElementById("corr"),
+      returnsBody: document.getElementById("returnsBody"),
+      chart: document.getElementById("mainChart"),
+      volumeChart: document.getElementById("volumeChart"),
+      chartTitle: document.getElementById("chartTitle"),
+      viewLabel: document.getElementById("viewLabel"),
+      candleSymbolSelect: document.getElementById("candleSymbolSelect"),
+    };
+
+    const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+    const priceFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+
+    function pct(value) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "n/a";
+      const sign = value > 0 ? "+" : "";
+      return `${sign}${fmt.format(value)}%`;
+    }
+
+    function cls(value) {
+      if (value > 0.01) return "up";
+      if (value < -0.01) return "down";
+      return "flat";
+    }
+
+    function timeLabel(value) {
+      if (!value) return "n/a";
+      return new Date(value).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[char]));
+    }
+
+    async function fetchData() {
+      els.statusText.textContent = "Refreshing";
+      els.error.style.display = "none";
+      try {
+        const params = new URLSearchParams({
+          interval: state.barInterval,
+          ts: String(Date.now()),
+        });
+        const response = await fetch(`/api/markets?${params.toString()}`, { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok || payload.error) {
+          throw new Error(payload.error || "Market data request failed");
+        }
+        state.data = payload;
+        render(payload);
+      } catch (error) {
+        els.error.textContent = error.message;
+        els.error.style.display = "block";
+        els.statusText.textContent = "Data unavailable";
+      }
+    }
+
+    function render(data) {
+      els.statusText.textContent = `${data.source} · ${data.intervalLabel || data.interval} · ${timeLabel(data.updatedAt)}`;
+      els.chartTitle.textContent = `${chartModeLabel()} · ${data.intervalLabel || data.interval} bars`;
+      syncFullRange(data.series);
+      renderCards(data.cards, data.series);
+      renderLegend(data.series);
+      renderWatch(data.cards);
+      renderCorrelations(data.correlations);
+      renderReturns(data.cards);
+      renderCandleSymbolSelect(data.series);
+      if (state.chartStyle === "candlestick") {
+        drawCandlestickChart(data);
+        drawVolumeChart(data);
+      } else {
+        drawChart(data.series);
+      }
+    }
+
+    function renderCards(cards, series) {
+      const byLabel = new Map(series.map((item) => [item.label, item]));
+      els.cards.innerHTML = cards.map((card) => {
+        const encoded = encodeURIComponent(card.label);
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <div class="label">${escapeHtml(card.label)}</div>
+                <div class="meta">${escapeHtml(card.market)} · ${escapeHtml(card.symbol)} · ${timeLabel(card.lastTimestamp)}</div>
+              </div>
+              <div class="price">${card.last == null ? "n/a" : priceFmt.format(card.last)}</div>
+            </div>
+            <canvas class="spark" data-spark="${encoded}" aria-hidden="true"></canvas>
+            <div class="change ${cls(card.changePct)}">${pct(card.changePct)} window · ${pct(card.lastBarPct)} last bar</div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-spark]").forEach((canvas) => {
+        const label = decodeURIComponent(canvas.dataset.spark);
+        drawSpark(canvas, byLabel.get(label));
+      });
+    }
+
+    function renderLegend(series) {
+      els.legend.innerHTML = series.map((item) => `
+        <span style="color: ${item.color}"><i class="swatch"></i>${escapeHtml(item.label)}</span>
+      `).join("");
+    }
+
+    function renderWatch(cards) {
+      const qqq = cards.find((card) => card.label === "QQQ");
+      const asia = cards.filter((card) => card.label !== "QQQ");
+      const avgAsia = asia.length
+        ? asia.reduce((sum, card) => sum + (card.changePct || 0), 0) / asia.length
+        : null;
+      const strongest = [...asia].sort((a, b) => Math.abs(b.changePct || 0) - Math.abs(a.changePct || 0))[0];
+      els.watch.innerHTML = `
+        <div class="watch-row"><span>Average Asia move</span><strong class="${cls(avgAsia)}">${pct(avgAsia)}</strong></div>
+        <div class="watch-row"><span>QQQ window move</span><strong class="${cls(qqq && qqq.changePct)}">${pct(qqq && qqq.changePct)}</strong></div>
+        <div class="watch-row"><span>Strongest Asia impulse</span><strong>${strongest ? escapeHtml(strongest.label) + " " + pct(strongest.changePct) : "n/a"}</strong></div>
+        <div class="watch-row"><span>Read</span><strong>${readLabel(avgAsia, qqq && qqq.changePct)}</strong></div>
+      `;
+    }
+
+    function readLabel(asia, qqq) {
+      if (asia == null || qqq == null) return "Waiting";
+      if (Math.sign(asia) === Math.sign(qqq) && Math.abs(asia) > 0.1) return "Aligned";
+      if (Math.sign(asia) !== Math.sign(qqq) && Math.abs(asia) > 0.1) return "Diverging";
+      return "Muted";
+    }
+
+    function renderCorrelations(items) {
+      els.corr.innerHTML = items.length ? items.map((item) => `
+        <div class="corr-row"><span>${escapeHtml(item.pair)}</span><strong>${item.value == null ? "n/a" : fmt.format(item.value)}</strong></div>
+      `).join("") : `<div class="corr-row"><span>Not enough daily data</span><strong>n/a</strong></div>`;
+    }
+
+    function renderReturns(cards) {
+      els.returnsBody.innerHTML = cards.map((card) => {
+        const last = card.dailyReturns[card.dailyReturns.length - 1];
+        const prior = card.dailyReturns[card.dailyReturns.length - 2];
+        return `
+          <tr>
+            <td>${escapeHtml(card.label)}</td>
+            <td class="${cls(last && last.returnPct)}">${pct(last && last.returnPct)}</td>
+            <td class="${cls(prior && prior.returnPct)}">${pct(prior && prior.returnPct)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function drawChart(series) {
+      const canvas = els.chart;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const points = series.flatMap((item) => item.points.map((point) => ({
+        t: new Date(point.t).getTime(),
+        y: chartValue(point),
+      }))).filter((point) => Number.isFinite(point.t) && Number.isFinite(point.y));
+
+      if (!points.length) return;
+
+      const pad = { left: 54, right: 22, top: 18, bottom: 42 };
+      if (!state.viewRange) syncFullRange(series);
+      const minT = state.viewRange ? state.viewRange.start : Math.min(...points.map((point) => point.t));
+      const maxT = state.viewRange ? state.viewRange.end : Math.max(...points.map((point) => point.t));
+      const visiblePoints = points.filter((point) => point.t >= minT && point.t <= maxT);
+      const yPoints = visiblePoints.length ? visiblePoints : points;
+      const minY = Math.min(...yPoints.map((point) => point.y));
+      const maxY = Math.max(...yPoints.map((point) => point.y));
+      const yPad = Math.max(0.35, (maxY - minY) * 0.18);
+      const yMin = minY - yPad;
+      const yMax = maxY + yPad;
+
+      const x = (t) => pad.left + ((t - minT) / Math.max(1, maxT - minT)) * (rect.width - pad.left - pad.right);
+      const y = (value) => pad.top + (1 - (value - yMin) / Math.max(1, yMax - yMin)) * (rect.height - pad.top - pad.bottom);
+
+      drawGrid(ctx, rect, pad, y, yMin, yMax, minT, maxT, x);
+
+      series.forEach((item) => {
+        ctx.beginPath();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = item.color;
+        let started = false;
+        const times = item.points.map((point) => new Date(point.t).getTime()).filter(Number.isFinite);
+        const gaps = times.slice(1).map((time, index) => time - times[index]).filter((gap) => gap > 0);
+        const medianGap = gaps.length ? gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : 30 * 60 * 1000;
+        const breakGap = medianGap * 3.5;
+        let previousTime = null;
+        item.points.forEach((point) => {
+          const time = new Date(point.t).getTime();
+          if (time < minT || time > maxT) {
+            previousTime = null;
+            started = false;
+            return;
+          }
+          const px = x(time);
+          const value = chartValue(point);
+          if (!Number.isFinite(value)) {
+            previousTime = null;
+            started = false;
+            return;
+          }
+          const py = y(value);
+          if (!started || (previousTime !== null && time - previousTime > breakGap)) {
+            ctx.moveTo(px, py);
+            started = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          previousTime = time;
+        });
+        ctx.stroke();
+      });
+
+      drawViewLabel(minT, maxT, yMin, yMax);
+    }
+
+    function chartValue(point) {
+      return state.chartMode === "raw" ? point.close : point.norm;
+    }
+
+    function chartModeLabel() {
+      if (state.chartStyle === "candlestick") return `${state.candlestickSymbol} candlestick`;
+      return state.chartMode === "raw" ? "Raw levels" : "Rebased overlay";
+    }
+
+    function drawGrid(ctx, rect, pad, y, yMin, yMax, minT, maxT, x) {
+      ctx.save();
+      ctx.font = "12px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#e6ebf2";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 4; i++) {
+        const value = yMin + ((yMax - yMin) * i / 4);
+        const py = y(value);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(rect.width - pad.right, py);
+        ctx.stroke();
+        ctx.fillText(fmt.format(value), 10, py + 4);
+      }
+
+      const ticks = 5;
+      const span = maxT - minT;
+      for (let i = 0; i <= ticks; i++) {
+        const t = minT + ((maxT - minT) * i / ticks);
+        const px = x(t);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, rect.height - pad.bottom);
+        ctx.stroke();
+        const label = span <= 8 * 60 * 60 * 1000
+          ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+          : new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+        ctx.fillText(label, Math.min(px, rect.width - 70), rect.height - 16);
+      }
+      ctx.restore();
+    }
+
+    function syncFullRange(series) {
+      const times = series.flatMap((item) => item.points.map((point) => new Date(point.t).getTime()))
+        .filter(Number.isFinite);
+      if (!times.length) return;
+      const previousFullEnd = state.fullRange ? state.fullRange.end : null;
+      const fullRange = {
+        start: Math.min(...times),
+        end: Math.max(...times),
+      };
+      const oldRange = state.viewRange;
+      const wasFollowingLatest = !oldRange || previousFullEnd === null || Math.abs(oldRange.end - previousFullEnd) < 5 * 60 * 1000;
+      state.fullRange = fullRange;
+      if (!oldRange) {
+        state.viewRange = { ...fullRange };
+      } else if (wasFollowingLatest) {
+        const span = oldRange.end - oldRange.start;
+        state.viewRange = clampRange(fullRange.end - span, fullRange.end);
+      } else {
+        state.viewRange = clampRange(oldRange.start, oldRange.end);
+      }
+      updateRangeButtons();
+    }
+
+    function minWindowMs() {
+      return 2 * 60 * 60 * 1000;
+    }
+
+    function clampRange(start, end) {
+      if (!state.fullRange) return { start, end };
+      const full = state.fullRange;
+      const maxWindow = full.end - full.start;
+      let windowSize = Math.max(minWindowMs(), end - start);
+      windowSize = Math.min(windowSize, maxWindow);
+      let nextStart = start;
+      let nextEnd = start + windowSize;
+      if (nextEnd > full.end) {
+        nextEnd = full.end;
+        nextStart = full.end - windowSize;
+      }
+      if (nextStart < full.start) {
+        nextStart = full.start;
+        nextEnd = full.start + windowSize;
+      }
+      return { start: nextStart, end: nextEnd };
+    }
+
+    function setViewRange(range) {
+      if (!state.fullRange) return;
+      if (range === "full") {
+        state.viewRange = { ...state.fullRange };
+      } else {
+        const hours = Number(range.replace("h", ""));
+        const windowSize = hours * 60 * 60 * 1000;
+        state.viewRange = clampRange(state.fullRange.end - windowSize, state.fullRange.end);
+      }
+      if (state.chartStyle === "candlestick") {
+        drawCandlestickChart(state.data);
+        drawVolumeChart(state.data);
+      } else {
+        drawChart(state.data.series);
+      }
+      updateRangeButtons();
+    }
+
+    function zoomChart(event) {
+      if (!state.fullRange || !state.viewRange || !state.data) return;
+      event.preventDefault();
+      const rect = els.chart.getBoundingClientRect();
+      const pointer = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const current = state.viewRange;
+      const span = current.end - current.start;
+      const zoomFactor = event.deltaY > 0 ? 0.92 : 1.09;
+      const nextSpan = Math.max(minWindowMs(), Math.min(state.fullRange.end - state.fullRange.start, span * zoomFactor));
+      const centerTime = current.start + span * pointer;
+      const nextStart = centerTime - nextSpan * pointer;
+      const nextEnd = nextStart + nextSpan;
+      state.viewRange = clampRange(nextStart, nextEnd);
+      if (state.chartStyle === "candlestick") {
+        drawCandlestickChart(state.data);
+        drawVolumeChart(state.data);
+      } else {
+        drawChart(state.data.series);
+      }
+      updateRangeButtons();
+    }
+
+    function panChart(deltaPixels) {
+      if (!state.fullRange || !state.panStartRange || !state.data) return;
+      const rect = els.chart.getBoundingClientRect();
+      const span = state.panStartRange.end - state.panStartRange.start;
+      const deltaTime = deltaPixels / Math.max(1, rect.width) * span;
+      state.viewRange = clampRange(
+        state.panStartRange.start - deltaTime,
+        state.panStartRange.end - deltaTime
+      );
+      if (state.chartStyle === "candlestick") {
+        drawCandlestickChart(state.data);
+        drawVolumeChart(state.data);
+      } else {
+        drawChart(state.data.series);
+      }
+      updateRangeButtons();
+    }
+
+    function drawViewLabel(start, end, yMin, yMax) {
+      const spanHours = (end - start) / 36e5;
+      const rangeText = spanHours >= 24
+        ? `${fmt.format(spanHours / 24)}d`
+        : `${fmt.format(spanHours)}h`;
+      let axisText;
+      if (state.chartStyle === "candlestick") {
+        axisText = `price ${fmt.format(yMin)}-${fmt.format(yMax)}`;
+      } else {
+        axisText = state.chartMode === "raw"
+          ? `axis ${fmt.format(yMin)}-${fmt.format(yMax)}`
+          : `rebased-to-100 axis ${fmt.format(yMin)}-${fmt.format(yMax)}`;
+      }
+      els.viewLabel.textContent = `${timeLabel(start)} to ${timeLabel(end)} · ${rangeText} visible · ${axisText}`;
+    }
+
+    function updateRangeButtons() {
+      if (!state.fullRange || !state.viewRange) return;
+      const span = state.viewRange.end - state.viewRange.start;
+      document.querySelectorAll("[data-range]").forEach((button) => {
+        const range = button.dataset.range;
+        let active = false;
+        if (range === "full") {
+          active = Math.abs(span - (state.fullRange.end - state.fullRange.start)) < 60 * 1000;
+        } else {
+          const hours = Number(range.replace("h", ""));
+          active = Math.abs(span - hours * 60 * 60 * 1000) < 60 * 1000
+            && Math.abs(state.viewRange.end - state.fullRange.end) < 60 * 1000;
+        }
+        button.classList.toggle("active", active);
+      });
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll("[data-chart-mode]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.chartMode === state.chartMode);
+      });
+    }
+
+    function updateStyleButtons() {
+      document.querySelectorAll("[data-chart-style]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.chartStyle === state.chartStyle);
+      });
+    }
+
+    function updateChartLayout() {
+      const isCandle = state.chartStyle === "candlestick";
+      els.chart.style.height = isCandle ? "380px" : "520px";
+      els.volumeChart.classList.toggle("hidden", !isCandle);
+      els.candleSymbolSelect.style.display = isCandle ? "inline-block" : "none";
+      document.querySelectorAll("[data-chart-mode]").forEach((b) => {
+        b.style.display = isCandle ? "none" : "";
+      });
+      document.querySelectorAll(".mode-divider").forEach((d) => {
+        d.style.display = isCandle ? "none" : "inline-block";
+      });
+    }
+
+    function drawSpark(canvas, item) {
+      if (!item) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const values = item.points.map((point) => point.norm).filter(Number.isFinite);
+      if (!values.length) return;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const pad = 3;
+      const sx = (index) => pad + index / Math.max(1, values.length - 1) * (rect.width - pad * 2);
+      const sy = (value) => pad + (1 - (value - min) / Math.max(1, max - min)) * (rect.height - pad * 2);
+      ctx.beginPath();
+      ctx.strokeStyle = item.color;
+      ctx.lineWidth = 2;
+      values.forEach((value, index) => {
+        const px = sx(index);
+        const py = sy(value);
+        if (index === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+
+    function renderCandleSymbolSelect(series) {
+      const select = els.candleSymbolSelect;
+      const labels = series.map((s) => s.label);
+      const current = select.value || state.candlestickSymbol;
+      const valid = labels.includes(current) ? current : (labels[0] || "QQQ");
+      state.candlestickSymbol = valid;
+      select.innerHTML = labels.map((l) =>
+        `<option value="${l}"${l === valid ? " selected" : ""}>${l}</option>`
+      ).join("");
+    }
+
+    function drawCandlestickChart(data) {
+      const selected = state.candlestickSymbol;
+      const item = data.series.find((s) => s.label === selected);
+      if (!item) return;
+
+      const canvas = els.chart;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const allPoints = item.points.filter((p) =>
+        Number.isFinite(p.open) && Number.isFinite(p.high) &&
+        Number.isFinite(p.low) && Number.isFinite(p.close)
+      );
+      if (!allPoints.length) return;
+
+      if (!state.viewRange) syncFullRange(data.series);
+      const minT = state.viewRange.start;
+      const maxT = state.viewRange.end;
+      const visible = allPoints.filter((p) => {
+        const t = new Date(p.t).getTime();
+        return t >= minT && t <= maxT;
+      });
+      if (!visible.length) return;
+
+      const yMin = Math.min(...visible.map((p) => p.low));
+      const yMax = Math.max(...visible.map((p) => p.high));
+      const yPad = Math.max(0.35, (yMax - yMin) * 0.08);
+      const yMinP = yMin - yPad;
+      const yMaxP = yMax + yPad;
+
+      const pad = { left: 54, right: 22, top: 18, bottom: 42 };
+      const x = (t) => pad.left + ((t - minT) / Math.max(1, maxT - minT)) * (rect.width - pad.left - pad.right);
+      const yVal = (value) => pad.top + (1 - (value - yMinP) / Math.max(1, yMaxP - yMinP)) * (rect.height - pad.top - pad.bottom);
+
+      drawGrid(ctx, rect, pad, yVal, yMinP, yMaxP, minT, maxT, x);
+
+      const candleArea = rect.width - pad.left - pad.right;
+      const candleWidth = Math.max(2, candleArea / visible.length * 0.6);
+
+      visible.forEach((point) => {
+        const t = new Date(point.t).getTime();
+        const px = x(t);
+        const isUp = point.close >= point.open;
+        const color = isUp ? "#16a34a" : "#dc2626";
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, yVal(point.high));
+        ctx.lineTo(px, yVal(point.low));
+        ctx.stroke();
+
+        const bodyTop = yVal(Math.max(point.open, point.close));
+        const bodyBot = yVal(Math.min(point.open, point.close));
+        const bodyHt = Math.max(1, bodyBot - bodyTop);
+
+        ctx.fillStyle = color;
+        ctx.fillRect(px - candleWidth / 2, bodyTop, candleWidth, bodyHt);
+
+        if (!isUp) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px - candleWidth / 2, bodyTop, candleWidth, bodyHt);
+        }
+      });
+
+      drawViewLabel(minT, maxT, yMinP, yMaxP);
+    }
+
+    function drawVolumeChart(data) {
+      const canvas = els.volumeChart;
+      if (!canvas) return;
+      const selected = state.candlestickSymbol;
+      const item = data.series.find((s) => s.label === selected);
+      if (!item) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const allPoints = item.points.filter((p) =>
+        Number.isFinite(p.volume) && Number.isFinite(p.close)
+      );
+      if (!allPoints.length) return;
+
+      if (!state.viewRange) return;
+      const minT = state.viewRange.start;
+      const maxT = state.viewRange.end;
+      const visible = allPoints.filter((p) => {
+        const t = new Date(p.t).getTime();
+        return t >= minT && t <= maxT;
+      });
+      if (!visible.length) return;
+
+      const maxVol = Math.max(...visible.map((p) => p.volume), 1);
+      const pad = { left: 54, right: 22, top: 8, bottom: 18 };
+      const x = (t) => pad.left + ((t - minT) / Math.max(1, maxT - minT)) * (rect.width - pad.left - pad.right);
+
+      const barWidth = Math.max(2, (rect.width - pad.left - pad.right) / visible.length * 0.6);
+      const volH = rect.height - pad.top - pad.bottom;
+
+      visible.forEach((point) => {
+        const t = new Date(point.t).getTime();
+        const px = x(t);
+        const barH = (point.volume / maxVol) * volH;
+        const isUp = point.close >= (point.open || point.close);
+        ctx.fillStyle = isUp ? "rgba(22, 163, 74, 0.5)" : "rgba(220, 38, 38, 0.5)";
+        ctx.fillRect(px - barWidth / 2, rect.height - pad.bottom - barH, barWidth, barH);
+      });
+    }
+
+    function schedule() {
+      clearInterval(state.timer);
+      if (state.refreshMs > 0) {
+        state.timer = setInterval(fetchData, state.refreshMs);
+      }
+    }
+
+    els.refreshButton.addEventListener("click", fetchData);
+    els.barIntervalSelect.value = state.barInterval;
+    els.barIntervalSelect.addEventListener("change", (event) => {
+      state.barInterval = event.target.value;
+      localStorage.setItem("marketDashboardInterval", state.barInterval);
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("interval", state.barInterval);
+      window.history.replaceState({}, "", nextUrl);
+      fetchData();
+    });
+    els.refreshSelect.addEventListener("change", (event) => {
+      state.refreshMs = Number(event.target.value);
+      schedule();
+    });
+    document.querySelectorAll("[data-range]").forEach((button) => {
+      button.addEventListener("click", () => setViewRange(button.dataset.range));
+    });
+    updateStyleButtons();
+    document.querySelectorAll("[data-chart-style]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.chartStyle = button.dataset.chartStyle;
+        localStorage.setItem("marketDashboardChartStyle", state.chartStyle);
+    updateStyleButtons();
+    updateModeButtons();
+    updateChartLayout();
+        updateChartLayout();
+        if (state.data) {
+          els.chartTitle.textContent = `${chartModeLabel()} · ${state.data.intervalLabel || state.data.interval} bars`;
+          render(state.data);
+        }
+      });
+    });
+    els.candleSymbolSelect.addEventListener("change", (event) => {
+      state.candlestickSymbol = event.target.value;
+      localStorage.setItem("marketDashboardCandleSymbol", state.candlestickSymbol);
+      if (state.data && state.chartStyle === "candlestick") {
+        els.chartTitle.textContent = `${chartModeLabel()} · ${state.data.intervalLabel || state.data.interval} bars`;
+        drawCandlestickChart(state.data);
+        drawVolumeChart(state.data);
+      }
+    });
+    document.querySelectorAll("[data-chart-mode]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.chartMode = button.dataset.chartMode;
+        localStorage.setItem("marketDashboardChartMode", state.chartMode);
+        updateModeButtons();
+        if (state.data) {
+          if (state.chartStyle === "overlay") {
+            els.chartTitle.textContent = `${chartModeLabel()} · ${state.data.intervalLabel || state.data.interval} bars`;
+            drawChart(state.data.series);
+          }
+        }
+      });
+    });
+    els.chart.addEventListener("wheel", zoomChart, { passive: false });
+    els.chart.addEventListener("pointerdown", (event) => {
+      if (!state.viewRange) return;
+      state.isPanning = true;
+      state.panStartX = event.clientX;
+      state.panStartRange = { ...state.viewRange };
+      els.chart.setPointerCapture(event.pointerId);
+    });
+    els.chart.addEventListener("pointermove", (event) => {
+      if (!state.isPanning) return;
+      panChart(event.clientX - state.panStartX);
+    });
+    els.chart.addEventListener("pointerup", (event) => {
+      state.isPanning = false;
+      state.panStartRange = null;
+      els.chart.releasePointerCapture(event.pointerId);
+    });
+    els.chart.addEventListener("pointercancel", () => {
+      state.isPanning = false;
+      state.panStartRange = null;
+    });
+    window.addEventListener("resize", () => {
+      if (state.data) {
+        if (state.chartStyle === "candlestick") {
+          drawCandlestickChart(state.data);
+          drawVolumeChart(state.data);
+        } else {
+          drawChart(state.data.series);
+        }
+        state.data.series.forEach((item) => {
+          const canvas = document.querySelector(`[data-spark="${encodeURIComponent(item.label)}"]`);
+          if (canvas) drawSpark(canvas, item);
+        });
+      }
+    });
+
+    fetchData();
+    schedule();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artifacts — Kaiya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --bg-grain: #F7F7FB;
+  --surface: #FFFFFF;
+  --surface-warm: #FAFAFC;
+  --border: rgba(14,23,38,0.08);
+  --border-strong: rgba(14,23,38,0.14);
+  --ink: #0E1726;
+  --ink-2: #2C3548;
+  --ink-3: #5C6680;
+  --ink-4: #8B93A4;
+  --accent: #4530D9;
+  --accent-soft: #EFEBFF;
+  --accent-ink: #2A1B9F;
+  --pos: #0F8A4A;
+  --neg: #C53030;
+  --warn: #B45309;
+  --shadow-sm: 0 1px 2px rgba(14,23,38,0.04);
+  --shadow-md: 0 1px 3px rgba(14,23,38,0.04), 0 8px 24px rgba(14,23,38,0.04);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font-display: 'Fraunces','Times New Roman',serif;
+  --font-ui: 'Geist',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono: 'Geist Mono','SF Mono',monospace;
+  /* Step type badge colours */
+  --sql-bg: #E0F7FA; --sql-ink: #0891B2;
+  --py-bg: #EFEBFF;  --py-ink: #4530D9;
+  --sum-bg: #FFF1F1; --sum-ink: #C53030;
+}
+
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%; width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Page wrapper ───────────────────────────────────────────── */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ── Topbar ─────────────────────────────────────────────────── */
+.topbar {
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(12px);
+  font-size: 12.5px;
+  position: relative;
+  z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.nav-toggle {
+  width: 26px; height: 26px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: white;
+  display: grid; place-items: center; color: var(--ink-3); flex-shrink: 0;
+}
+.nav-toggle:hover { color: var(--ink); border-color: var(--border-strong); }
+.tellius-brand {
+  display: flex; align-items: center; gap: 9px; cursor: pointer;
+  padding: 4px 6px; border-radius: 6px;
+}
+.tellius-brand:hover { background: rgba(14,23,38,0.04); }
+.tellius-name { font-weight: 500; font-size: 13px; color: var(--ink); letter-spacing: -0.01em; font-family: var(--font-ui); }
+.topbar-right { display: flex; align-items: center; gap: 14px; color: var(--ink-3); font-family: var(--font-mono); font-size: 11.5px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-warm); font-size: 11px; color: var(--ink-2);
+  font-family: var(--font-ui);
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pos); box-shadow: 0 0 0 3px rgba(15,138,74,0.12); }
+.topbar-search {
+  display: flex; align-items: center; gap: 9px;
+  padding: 5px 9px 5px 11px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+  width: 280px; cursor: pointer; font-family: var(--font-ui);
+}
+.topbar-search .search-ico { color: var(--ink-4); flex-shrink: 0; }
+.topbar-search .search-placeholder { flex: 1; font-size: 12.5px; color: var(--ink-4); }
+.topbar-search .search-kbd { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-4); padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: white; }
+
+/* ── Shell ──────────────────────────────────────────────────── */
+.shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────── */
+.sidebar {
+  width: 56px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-grain) 100%);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 8px;
+  gap: 4px;
+  overflow: hidden;
+  transition: width 200ms ease;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 0 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+  justify-content: center;
+}
+.sidebar-brand-mark {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: var(--ink); flex-shrink: 0;
+  display: grid; place-items: center;
+  color: var(--bg); font-family: var(--font-display);
+  font-style: italic; font-weight: 500; font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.nav-item {
+  display: flex; align-items: center;
+  gap: 0;
+  padding: 8px;
+  border-radius: 8px; cursor: pointer;
+  font-size: 13px; color: var(--ink-3);
+  font-family: var(--font-ui);
+  transition: background 100ms ease, color 100ms ease;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nav-item:hover { background: rgba(14,23,38,0.05); color: var(--ink-2); }
+.nav-item.active { background: rgba(14,23,38,0.06); color: var(--ink); font-weight: 500; }
+.nav-item .ico { flex-shrink: 0; }
+.nav-count {
+  margin-left: auto; font-family: var(--font-mono); font-size: 10.5px;
+  color: var(--ink-4); background: rgba(14,23,38,0.06); padding: 1px 6px;
+  border-radius: 8px;
+}
+
+/* ── Main area — flex column so children use flex:1 ─────────── */
+.main-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Artifacts grid — scrolls itself ────────────────────────── */
+.art-wrap {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 32px 60px;
+  width: 100%;
+  min-width: 0;
+}
+.art-crumb {
+  font-size: 12.5px; color: var(--ink-3);
+  display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  font-family: var(--font-ui);
+}
+.art-crumb .seg { color: var(--ink-3); cursor: pointer; }
+.art-crumb .seg:hover { color: var(--ink); }
+.art-crumb .sep { color: var(--ink-4); }
+.art-crumb b { color: var(--ink); font-weight: 500; }
+.art-crumb .ccount { color: var(--ink-4); font-family: var(--font-mono); font-size: 11.5px; }
+.art-header-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin: 6px 0 4px;
+}
+.art-title {
+  font-family: var(--font-display); font-weight: 400; font-size: 26px;
+  color: var(--ink); letter-spacing: -0.02em;
+}
+.art-title em { font-style: italic; color: var(--accent-ink); }
+.art-sub { font-size: 13px; color: var(--ink-3); max-width: 720px; margin-top: 2px; font-family: var(--font-ui); }
+.art-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.art-search {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: white; padding: 7px 10px; width: 240px;
+}
+.art-search input {
+  border: 0; outline: 0; flex: 1; background: transparent;
+  font-family: var(--font-ui); font-size: 12.5px; color: var(--ink);
+}
+.art-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: var(--radius-sm); cursor: pointer;
+  font-family: var(--font-ui); font-size: 12.5px; font-weight: 500;
+  border: 1px solid var(--border-strong); background: white; color: var(--ink);
+  white-space: nowrap; transition: background 100ms, border-color 100ms;
+}
+.art-btn:hover { background: var(--surface-warm); }
+.art-btn.primary {
+  background: var(--accent); color: white; border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(69,48,217,0.22);
+}
+.art-btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.art-controls {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 0 12px; font-size: 12.5px; color: var(--ink-3);
+  font-family: var(--font-ui);
+}
+.sort-label { color: var(--ink-3); }
+.art-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 7px;
+  border: 1px solid var(--border); background: white; cursor: pointer;
+  color: var(--ink-2); font-size: 12px; font-family: var(--font-ui);
+}
+.art-reset { color: var(--accent); cursor: pointer; font-size: 12px; font-family: var(--font-ui); }
+.art-typebar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.art-type-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: white;
+  cursor: pointer; font-size: 12.5px; color: var(--ink-2);
+  font-family: var(--font-ui);
+}
+.art-type-chip:hover { border-color: var(--border-strong); }
+.art-type-chip.active {
+  background: var(--accent); border-color: var(--accent); color: white;
+  box-shadow: 0 4px 12px rgba(69,48,217,0.18);
+}
+.art-type-chip .pip { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.art-type-chip .num { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.7; }
+.art-type-chip.active .num { opacity: 0.9; }
+.art-tabs {
+  display: flex; gap: 22px; align-items: center;
+  border-bottom: 1px solid var(--border); margin-bottom: 18px;
+}
+.art-tab {
+  padding: 10px 0; font-size: 13px; color: var(--ink-3);
+  border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.art-tab.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+.art-tabs-spacer { flex: 1; }
+.art-view-toggle {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--border); border-radius: 7px; background: white;
+}
+.art-view-toggle button {
+  border: 0; background: transparent; padding: 4px 8px; cursor: pointer;
+  border-radius: 5px; color: var(--ink-3); display: grid; place-items: center;
+  font-family: var(--font-ui);
+}
+.art-view-toggle button.active { background: var(--ink); color: white; }
+
+/* ── Grid ───────────────────────────────────────────────────── */
+#art-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+@media (max-width: 1400px) { #art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { #art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { #art-grid { grid-template-columns: 1fr; } }
+
+.art-card {
+  border: 1px solid var(--border); border-radius: 10px;
+  background: white; cursor: pointer; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+  text-align: left; width: 100%;
+}
+.art-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-bottom: 1px solid var(--border);
+}
+.art-status {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 500;
+}
+.art-status .ring {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid currentColor; position: relative;
+}
+.art-status .ring::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 50%;
+  background: currentColor;
+}
+.more-btn {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--ink-4); padding: 2px 4px; border-radius: 4px;
+  display: grid; place-items: center;
+}
+.more-btn:hover { background: var(--surface-warm); color: var(--ink-2); }
+.preview {
+  height: 130px;
+  background: #FFF4EC;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden; flex-shrink: 0;
+  display: block;
+}
+.preview svg {
+  display: block;
+  width: 100%; height: 130px;
+  pointer-events: none;
+}
+.card-info { padding: 10px 12px 8px; }
+.card-title {
+  font-family: var(--font-ui); font-weight: 500; font-size: 13px;
+  color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-foot {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; background: var(--surface-warm);
+  border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--ink-3);
+  margin-top: auto;
+}
+.card-foot .ico { color: var(--ink-4); flex-shrink: 0; }
+.card-foot .tag-text {
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3);
+}
+.card-foot .count {
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-4);
+  white-space: nowrap; flex-shrink: 0;
+}
+
+/* ── List view ──────────────────────────────────────────────── */
+#art-list {
+  display: none;
+  flex-direction: column;
+  border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; width: 100%;
+}
+.art-list-header {
+  display: grid;
+  grid-template-columns: 90px 1fr 1.4fr 72px 28px;
+  align-items: center; gap: 14px;
+  padding: 7px 14px; background: var(--surface-warm);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 10.5px;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4);
+}
+.art-list-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 1.4fr 72px 28px;
+  align-items: center; gap: 14px;
+  padding: 10px 14px; background: white;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; font-family: var(--font-ui);
+  transition: background 100ms ease;
+}
+.art-list-row:last-child { border-bottom: 0; }
+.art-list-row:hover { background: var(--surface-warm); }
+.list-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 500; white-space: nowrap;
+  font-family: var(--font-ui);
+}
+.list-status .ring {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid currentColor; position: relative; flex-shrink: 0;
+}
+.list-status .ring::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 50%;
+  background: currentColor;
+}
+.list-title { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-ui); }
+.list-tags { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); white-space: nowrap; text-align: right; }
+.list-more {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--ink-4); padding: 2px 4px; border-radius: 4px;
+  display: grid; place-items: center;
+}
+.list-more:hover { background: rgba(14,23,38,0.06); color: var(--ink-2); }
+
+/* ── Shared utility ─────────────────────────────────────────── */
+.icon-btn {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--ink-4); padding: 4px; border-radius: 5px;
+  display: grid; place-items: center;
+  transition: background 100ms, color 100ms;
+}
+.icon-btn:hover { background: rgba(14,23,38,0.06); color: var(--ink-2); }
+
+/* ── Briefing detail view ───────────────────────────────────── */
+#briefing-view {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+.bd-header {
+  flex-shrink: 0;
+  padding: 20px 32px 0;
+  border-bottom: 0;
+  background: var(--bg);
+  position: relative;
+  z-index: 2;
+}
+.bd-crumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--ink-3);
+  margin-bottom: 14px;
+  font-family: var(--font-ui);
+}
+.bd-back-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--accent); font-size: 12.5px; padding: 2px 0;
+  font-family: var(--font-ui); font-weight: 500;
+  transition: opacity 100ms;
+}
+.bd-back-btn:hover { opacity: 0.75; }
+.bd-crumb-sep { color: var(--ink-4); }
+.bd-crumb-cur { color: var(--ink-3); }
+.bd-title-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 18px;
+}
+.bd-title {
+  font-family: var(--font-display); font-weight: 400; font-size: 22px;
+  color: var(--ink); letter-spacing: -0.02em;
+}
+.bd-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; font-family: var(--font-mono); }
+.bd-hdr-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-top: 4px; }
+.bd-tab-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  min-height: 42px;
+  margin: 0 -32px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--border);
+}
+.bd-tab {
+  padding: 0 0 12px; font-size: 13px; color: var(--ink-3);
+  border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  white-space: nowrap; transition: color 100ms;
+}
+.bd-tab:hover { color: var(--ink-2); }
+.bd-tab.active { color: var(--accent); font-weight: 500; border-bottom-color: var(--accent); }
+.bd-tab-count { font-family: var(--font-mono); font-size: 11px; }
+.bd-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 168px;
+  bottom: 0;
+  overflow-y: auto;
+  padding: 28px 32px 60px;
+}
+.bd-pane { display: none; }
+.bd-pane.active { display: block; }
+
+/* ── Steps section ──────────────────────────────────────────── */
+.steps-section { width: 100%; }
+.steps-hdr {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.steps-title {
+  font-family: var(--font-display); font-weight: 400; font-size: 20px;
+  color: var(--ink); letter-spacing: -0.02em;
+}
+.steps-count {
+  font-family: var(--font-mono); font-size: 13px;
+  color: var(--ink-3); margin-right: 2px;
+}
+.steps-hdr-actions { display: flex; gap: 8px; margin-left: auto; }
+.steps-list { display: flex; flex-direction: column; gap: 6px; }
+.step-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: white;
+  transition: border-color 120ms, box-shadow 120ms;
+  overflow: hidden;
+}
+.step-item:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.step-item[open] {
+  border-color: rgba(69,48,217,0.28);
+  box-shadow: 0 0 0 3px rgba(69,48,217,0.06);
+}
+.step-item > summary { list-style: none; }
+.step-item > summary::-webkit-details-marker { display: none; }
+.step-item[open] .step-chevron svg { transform: rotate(180deg); }
+.step-item[open] .step-row { border-bottom: 1px solid var(--border); }
+.step-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border: 0;
+  border-radius: 0; background: white;
+  transition: border-color 120ms, box-shadow 120ms;
+  cursor: pointer;
+}
+.step-chevron { color: var(--ink-4); flex-shrink: 0; display: flex; align-items: center; cursor: pointer; }
+.step-chevron svg { transition: transform 140ms ease; }
+.step-chevron:hover { color: var(--ink-3); }
+.step-num {
+  font-family: var(--font-mono); font-size: 11.5px;
+  color: var(--ink-3); white-space: nowrap; flex-shrink: 0; min-width: 40px;
+}
+.step-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 500; font-family: var(--font-ui);
+  white-space: nowrap; flex-shrink: 0;
+}
+.step-badge-sql    { background: var(--sql-bg);  color: var(--sql-ink); }
+.step-badge-python { background: var(--py-bg);   color: var(--py-ink);  }
+.step-badge-summary{ background: var(--sum-bg);  color: var(--sum-ink); }
+.step-desc {
+  flex: 1; min-width: 0;
+  font-size: 13px; color: var(--ink-2); line-height: 1.45;
+  font-family: var(--font-ui);
+}
+.step-edit {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--ink-4); padding: 4px; border-radius: 5px;
+  display: grid; place-items: center; flex-shrink: 0;
+  transition: background 100ms, color 100ms;
+}
+.step-edit:hover { background: rgba(14,23,38,0.06); color: var(--ink-2); }
+.step-detail {
+  padding: 16px 18px 18px 58px;
+  background: linear-gradient(180deg, var(--surface-warm), #fff);
+}
+.step-detail-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-4);
+  margin-bottom: 12px;
+}
+.step-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.step-detail-grid.compact { grid-template-columns: 1.2fr 1fr 1fr; }
+.step-detail-block {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  padding: 12px 14px;
+}
+.step-detail-block.wide { grid-column: 1 / -1; }
+.step-detail-block h4 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.step-detail-block p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.step-detail-block code {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--sql-bg);
+  color: var(--sql-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.sql-instructions {
+  margin-top: 12px;
+  border: 1px solid rgba(14,23,38,0.11);
+  border-radius: 10px;
+  background: white;
+  overflow: hidden;
+}
+.sql-instructions > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sql-instructions > summary::-webkit-details-marker { display: none; }
+.sql-instructions summary small {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  font-weight: 400;
+}
+.sql-body {
+  border-top: 1px solid var(--border);
+  padding: 14px;
+}
+.sql-body ol {
+  margin: 0 0 12px 18px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.sql-body pre {
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 9px;
+  background: #0E1726;
+  color: #E8ECF7;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* ── Briefing output and configuration panes ───────────────── */
+.info-pane, .briefing-output, .config-pane-lite, .trigger-pane, .outputs-pane {
+  max-width: 1120px;
+}
+.info-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  padding: 22px 24px;
+  margin-bottom: 14px;
+}
+.info-label, .briefing-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.info-card h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 7px 0;
+}
+.info-card p { color: var(--ink-3); line-height: 1.6; max-width: 720px; }
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.info-grid div {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-warm);
+  padding: 14px;
+}
+.info-grid span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  margin-bottom: 5px;
+}
+.info-grid strong { font-size: 13px; color: var(--ink-2); }
+.briefing-output {
+  color: var(--ink-2);
+}
+.briefing-output h2 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 8px 0 3px;
+}
+.briefing-subtitle {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  margin-bottom: 22px;
+}
+.output-section {
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+  margin-top: 22px;
+}
+.output-section h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+.output-section h4 {
+  font-size: 13.5px;
+  color: var(--ink);
+  margin: 14px 0 8px;
+}
+.finding-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.finding-list li {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  padding: 13px 15px;
+  color: var(--ink-3);
+  line-height: 1.58;
+}
+.finding-list strong, .finding-list b { color: var(--ink); }
+.output-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+  margin: 10px 0 16px;
+}
+.output-table th, .output-table td {
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 9px 11px;
+  font-size: 12.5px;
+}
+.output-table th {
+  background: var(--surface-warm);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.output-table tr:last-child td { border-bottom: 0; }
+.output-table .neg, .neg { color: var(--neg); font-weight: 600; }
+.data-note {
+  border-left: 3px solid var(--warn);
+  background: #FFFBEB;
+  color: var(--ink-3);
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.config-pane-lite {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 26px;
+}
+.config-nav-lite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid var(--border);
+  padding-right: 14px;
+}
+.config-nav-lite span {
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.config-nav-lite span.active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.config-sections-lite section {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+.config-sections-lite section:last-child { border-bottom: 0; }
+.config-sections-lite h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.config-sections-lite p {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.config-sections-lite label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 10px 0 5px;
+}
+.fake-input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.schedule-grid-lite, .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.schedule-grid-lite button, .chip-row span, .chip-row button {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink-2);
+  padding: 7px 11px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+.schedule-grid-lite button.active {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.config-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.config-help { font-size: 12px !important; color: var(--ink-4) !important; margin-top: 10px; }
+
+.trigger-pane, .outputs-pane {
+  color: var(--ink);
+}
+.outputs-pane {
+  width: auto;
+  max-width: calc(100% - 64px);
+  margin-left: 32px;
+  margin-right: 32px;
+  overflow: hidden;
+}
+.pane-step-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #59637D;
+  margin-bottom: 6px;
+}
+.trigger-pane h2, .outputs-pane h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.pane-lede {
+  color: #59637D;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-bottom: 18px;
+}
+.trigger-card {
+  border: 1px solid rgba(14,23,38,0.15);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 1px 2px rgba(14,23,38,0.04);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.trigger-card-head {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.trigger-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.trigger-title {
+  min-width: 0;
+  flex: 1;
+}
+.trigger-title h3 {
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.trigger-title p {
+  color: #59637D;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.trigger-toggle {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.trigger-toggle span {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 1px 2px rgba(14,23,38,0.2);
+}
+.trigger-card-body {
+  border-top: 1px solid var(--border);
+  padding: 16px 18px 18px;
+}
+.trigger-segments {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.trigger-segments button {
+  min-width: 74px;
+  min-height: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.trigger-segments button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.trigger-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.trigger-fields label span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #59637D;
+  margin-bottom: 6px;
+}
+.select-like {
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  color: var(--ink);
+  font-size: 13px;
+  background: white;
+}
+.select-like svg { color: #66708A; flex-shrink: 0; }
+.query-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.query-row, .query-add {
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-warm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.query-row span {
+  color: var(--ink);
+  font-size: 12px;
+}
+.query-row b {
+  font-weight: 400;
+  flex: 1;
+}
+.query-row button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-4);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.query-add {
+  background: white;
+  color: #777;
+  justify-content: flex-start;
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+.query-add span {
+  color: #66708A;
+  font-size: 18px;
+  line-height: 1;
+}
+.output-option-card.active {
+  border-color: rgba(69,48,217,0.35);
+  box-shadow: 0 0 0 3px rgba(69,48,217,0.07);
+}
+.output-option-card .output-pill {
+  margin-left: 12px;
+}
+.output-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.output-detail-row b {
+  color: var(--ink);
+  margin-right: 4px;
+}
+.output-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+}
+.output-pill.muted {
+  background: var(--surface-warm);
+  color: var(--ink-3);
+}
+.history-pane {
+  color: var(--ink);
+  width: auto;
+  max-width: calc(100% - 64px);
+  margin-left: 32px;
+  margin-right: 32px;
+  padding-top: 2px;
+}
+.history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 22px;
+  margin-bottom: 18px;
+}
+.history-head h2 {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: 0;
+  margin-bottom: 10px;
+}
+.history-head p {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 700px;
+}
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.history-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.history-stats strong {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+}
+.history-stats span,
+.history-stats small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.history-stats small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+.history-table {
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+}
+.history-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: white;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 160px 96px;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 18px;
+  text-align: left;
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+.history-row:not(.history-row-head) {
+  cursor: pointer;
+  min-height: 70px;
+}
+.history-row:not(.history-row-head):hover { background: var(--surface-warm); }
+.history-row.is-latest { background: #F3F1FF; }
+.history-row-head {
+  background: var(--surface-warm);
+  min-height: auto;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+  text-transform: uppercase;
+}
+.history-date,
+.history-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.history-date b,
+.history-title b {
+  font-size: 13px;
+  color: var(--ink);
+}
+.history-date small,
+.history-title small {
+  color: var(--ink-4);
+  font-size: 11px;
+}
+.history-title small {
+  display: flex;
+  gap: 5px;
+}
+.history-title em {
+  font-style: normal;
+  background: rgba(14,23,38,0.05);
+  border-radius: 4px;
+  color: var(--ink-3);
+  padding: 1px 5px;
+}
+.history-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 4px;
+  background: #EAFBF0;
+  color: var(--pos);
+  padding: 2px 6px;
+  font-size: 11.5px;
+}
+.history-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  margin-right: 5px;
+}
+.history-duration {
+  text-align: right;
+  font-size: 13px;
+}
+.history-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.history-foot button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-warm);
+  color: var(--ink-4);
+  cursor: not-allowed;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  padding: 8px 12px;
+  text-transform: none;
+}
+@media (max-width: 900px) {
+  .trigger-fields { grid-template-columns: 1fr; }
+  .trigger-pane h2, .outputs-pane h2 { font-size: 22px; }
+  .pane-lede { font-size: 13px; }
+  .history-head { flex-direction: column; }
+  .history-stats { width: 100%; grid-template-columns: repeat(3, 1fr); }
+  .history-row { grid-template-columns: 120px minmax(0, 1fr) 100px 70px; gap: 12px; }
+}
+
+/* ── Chat + Steps split view ────────────────────────────────── */
+#chat-view {
+  display: none;
+  flex-direction: row;
+  flex: 1;
+  overflow: hidden;
+}
+.cv-chat-panel {
+  width: 300px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-grain);
+}
+.cv-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  background: var(--bg); flex-shrink: 0;
+}
+.cv-hdr-title {
+  font-family: var(--font-ui); font-weight: 500; font-size: 14px;
+  color: var(--ink);
+}
+.cv-messages {
+  flex: 1; overflow-y: auto;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+}
+.cv-msg { display: flex; flex-direction: column; gap: 6px; }
+.cv-msg-user { align-items: flex-end; }
+.cv-msg-ai { align-items: flex-start; flex-direction: row; gap: 10px; }
+.cv-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; flex-shrink: 0;
+  border: 1px solid rgba(69,48,217,0.15);
+}
+.cv-ai-body { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.cv-bubble {
+  padding: 10px 12px; border-radius: 10px;
+  font-size: 12.5px; line-height: 1.5; font-family: var(--font-ui);
+}
+.cv-bubble-user {
+  background: var(--accent); color: white;
+  border-radius: 10px 10px 2px 10px;
+  max-width: 220px;
+}
+.cv-bubble-ai {
+  background: white; color: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 2px 10px 10px 10px;
+}
+.cv-action-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: white;
+  font-size: 12px; color: var(--ink-2); cursor: pointer;
+  font-family: var(--font-ui); font-weight: 500;
+  align-self: flex-start;
+  transition: background 100ms;
+}
+.cv-action-chip:hover { background: var(--surface-warm); }
+.cv-status-msg {
+  font-size: 12px; color: var(--ink-3); font-family: var(--font-ui);
+  line-height: 1.4;
+}
+.cv-status-msg strong { color: var(--accent); font-weight: 500; }
+.cv-input-area {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: 12px;
+}
+.cv-textarea {
+  width: 100%;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-warm);
+  padding: 9px 11px;
+  font-family: var(--font-ui); font-size: 12.5px; color: var(--ink);
+  resize: none; outline: none; line-height: 1.45;
+  transition: border-color 100ms;
+  margin-bottom: 8px;
+}
+.cv-textarea::placeholder { color: var(--ink-4); }
+.cv-textarea:focus { border-color: var(--accent); }
+.cv-tools {
+  display: flex; align-items: center; gap: 6px;
+}
+.cv-dataset-select {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border-radius: 6px;
+  border: 1px solid var(--border); background: white;
+  font-size: 11.5px; font-family: var(--font-mono); color: var(--ink-2);
+  cursor: pointer; flex: 1; min-width: 0; overflow: hidden;
+}
+.cv-dataset-select span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-send {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--accent); border: none; cursor: pointer;
+  display: grid; place-items: center; color: white; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(69,48,217,0.25);
+  transition: background 100ms;
+}
+.cv-send:hover { background: var(--accent-ink); }
+.cv-steps-panel {
+  flex: 1; min-width: 0;
+  overflow-y: auto;
+  padding: 20px 32px 60px;
+  background: var(--bg);
+}
+.cv-steps-hdr-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 4px;
+}
+.steps-chat-pane {
+  height: calc(100vh - 230px);
+  min-height: 580px;
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+.steps-chat-rail {
+  width: 320px;
+  height: 100%;
+}
+.steps-chat-plan {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 22px 26px 44px;
+  background: var(--bg);
+}
+.steps-chat-plan-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.steps-chat-plan-head span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.steps-chat-plan-head b {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 400;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .steps-chat-pane {
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .steps-chat-rail {
+    width: 100%;
+    height: 360px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="nav-toggle" id="nav-toggle" title="Toggle sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h12M3 18h18"/></svg>
+      </button>
+      <div class="tellius-brand" data-action="go-home">
+        <svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0">
+          <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#4530D9"/></linearGradient></defs>
+          <rect width="24" height="24" rx="6" fill="url(#tg)"/>
+          <path d="M6 8.5h12M12 8.5v9.5" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="tellius-name">Tellius</span>
+      </div>
+      <div class="topbar-search">
+        <svg class="search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        <span class="search-placeholder">Search anything…</span>
+        <span class="search-kbd">⌘K</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill"><span class="dot"></span>System healthy</div>
+      <span>Pharma Tellius · Q2 2026</span>
+    </div>
+  </div>
+
+  <!-- Shell: sidebar + scrollable main -->
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-mark">K</div>
+      </div>
+      
+  <div class="nav-item" data-action="day30" title="Home" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12 12 3l9 9M5 10v10h14V10"/></svg>
+    
+  </div>
+  <div class="nav-item"  title="Missions" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+    
+  </div>
+  <div class="nav-item"  title="Apps" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    
+  </div>
+  <div class="nav-item active" data-action="artifacts" title="Artifacts" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5zM3 16l9 5 9-5M3 12l9 5 9-5"/></svg>
+    
+  </div>
+  <div class="nav-item"  title="Context" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9l6.4 6.4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+    
+  </div>
+  <div class="nav-item" data-action="architect" title="Data" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+    
+  </div>
+  <div class="nav-item"  title="Projects" style="cursor:pointer">
+    <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+    
+  </div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="main-area" id="main-area">
+
+      <!-- ①  Grid view (default) -->
+      <div class="art-wrap" id="art-wrap">
+
+        <div class="art-crumb">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          <span class="seg" data-action="go-home">All Projects</span>
+          <span class="sep">/</span>
+          <b>Artifacts</b>
+          <span class="ccount">(20)</span>
+        </div>
+
+        <div class="art-header-row">
+          <div>
+            <h1 class="art-title">Your <em>artifacts</em></h1>
+            <p class="art-sub">Vizpads, apps, slides, and briefings — everything Kaiya has helped you build. Filter, sort, or search to quickly find what you need.</p>
+          </div>
+          <div class="art-actions">
+            <div class="art-search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" placeholder="Search artifacts…"/>
+            </div>
+            <button class="art-btn primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              Create new
+            </button>
+            <button class="art-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Import
+            </button>
+          </div>
+        </div>
+
+        <div class="art-controls">
+          <span class="sort-label">Sorting</span>
+          <button class="art-pill">
+            Created date
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button class="art-pill">
+            Newest first
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <span class="art-reset">Reset</span>
+        </div>
+
+        <div class="art-typebar">
+  <button class="art-type-chip active" data-type="all">
+    <span class="pip" style="background:#0E1726"></span>
+    All<span class="num">20</span>
+  </button>
+  <button class="art-type-chip" data-type="Vizpad">
+    <span class="pip" style="background:#0F8A4A"></span>
+    Vizpad<span class="num">8</span>
+  </button>
+  <button class="art-type-chip" data-type="Insight">
+    <span class="pip" style="background:#4530D9"></span>
+    Insight<span class="num">4</span>
+  </button>
+  <button class="art-type-chip" data-type="Predict">
+    <span class="pip" style="background:#B45309"></span>
+    Predict<span class="num">3</span>
+  </button>
+  <button class="art-type-chip" data-type="App">
+    <span class="pip" style="background:#0EA5E9"></span>
+    App<span class="num">3</span>
+  </button>
+  <button class="art-type-chip" data-type="Briefing">
+    <span class="pip" style="background:#C53030"></span>
+    Briefing<span class="num">2</span>
+  </button></div>
+
+        <div class="art-tabs">
+          <button class="art-tab active">All</button>
+          <button class="art-tab">Favorites</button>
+          <button class="art-tab">Created by me</button>
+          <button class="art-tab">Shared with me</button>
+          <button class="art-tab">Pinned</button>
+          <div class="art-tabs-spacer"></div>
+          <div class="art-view-toggle" id="art-view-toggle">
+            <button class="active" data-view="grid" title="Grid view">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+            <button data-view="list" title="List view">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="art-grid">
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <rect x="32"  y="72" width="22" height="38" rx="2" fill="currentColor" opacity="0.45"/>
+    <rect x="64"  y="56" width="22" height="54" rx="2" fill="currentColor" opacity="0.6"/>
+    <rect x="96"  y="40" width="22" height="70" rx="2" fill="currentColor" opacity="0.85"/>
+    <rect x="128" y="50" width="22" height="60" rx="2" fill="currentColor" opacity="0.55"/>
+    <rect x="160" y="28" width="22" height="82" rx="2" fill="currentColor"/>
+    <rect x="192" y="62" width="22" height="48" rx="2" fill="currentColor" opacity="0.5"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Q4 Sales Performance</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_sales_fact, tn_territory_dim</span>
+      <span class="count">12 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <path d="M22,90 L52,82 L82,68 L112,72 L142,52 L172,40 L202,30 L218,22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22,98 L52,96 L82,90 L112,86 L142,78 L172,72 L202,68 L218,62" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.5"/>
+    <circle cx="218" cy="22" r="3" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">HCP Engagement Trends</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_hcp_calls, tn_hcp_master, tn_geo</span>
+      <span class="count">8 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Insight">
+    <div class="card-top">
+      <span class="art-status" style="color:#4530D9">
+        <span class="ring"></span>Insight
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#4530D9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="98" y="14" width="44" height="20" rx="4" fill="currentColor"/>
+    <line x1="120" y1="34" x2="60"  y2="56" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <line x1="120" y1="34" x2="120" y2="56" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <line x1="120" y1="34" x2="180" y2="56" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <rect x="36"  y="56" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1.4"/>
+    <rect x="96"  y="56" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1.4"/>
+    <rect x="156" y="56" width="48" height="20" rx="4" fill="currentColor" opacity="0.85"/>
+    <line x1="60"  y1="76" x2="60"  y2="96" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <line x1="180" y1="76" x2="180" y2="96" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <rect x="36"  y="96" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+    <rect x="156" y="96" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Why did Drug X dip in March?</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_rx_volume, tn_geo_dim</span>
+      <span class="count">Auto-run</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Predict">
+    <div class="card-top">
+      <span class="art-status" style="color:#B45309">
+        <span class="ring"></span>Predict
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#B45309"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <path d="M22,90 L52,82 L82,68 L112,72 L142,52 L172,40 L202,30 L218,22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22,98 L52,96 L82,90 L112,86 L142,78 L172,72 L202,68 L218,62" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.5"/>
+    <circle cx="218" cy="22" r="3" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Q3 Pipeline Forecast</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_pipeline, tn_quota</span>
+      <span class="count">ML model</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Briefing">
+    <div class="card-top">
+      <span class="art-status" style="color:#C53030">
+        <span class="ring"></span>Briefing
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#C53030"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="30" width="160" height="70" rx="6" fill="white" stroke="currentColor" stroke-opacity="0.35"/>
+    <text x="60" y="74" font-family="Geist, sans-serif" font-size="26" font-weight="600" fill="currentColor">+4.2%</text>
+    <path d="M138,82 L150,74 L162,68 L174,58 L186,50" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="186" cy="50" r="2.5" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Pipeline coverage briefing</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">auto · pipeline_coverage_v3</span>
+      <span class="count">Weekly</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <rect x="32"  y="72" width="22" height="38" rx="2" fill="currentColor" opacity="0.45"/>
+    <rect x="64"  y="56" width="22" height="54" rx="2" fill="currentColor" opacity="0.6"/>
+    <rect x="96"  y="40" width="22" height="70" rx="2" fill="currentColor" opacity="0.85"/>
+    <rect x="128" y="50" width="22" height="60" rx="2" fill="currentColor" opacity="0.55"/>
+    <rect x="160" y="28" width="22" height="82" rx="2" fill="currentColor"/>
+    <rect x="192" y="62" width="22" height="48" rx="2" fill="currentColor" opacity="0.5"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Drug X Volume by District</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_rx_volume, tn_geo_dim</span>
+      <span class="count">6 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="App">
+    <div class="card-top">
+      <span class="art-status" style="color:#0EA5E9">
+        <span class="ring"></span>App
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0EA5E9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="20" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="27" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="24" width="80" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="180" y="24" width="32" height="4" rx="1" fill="currentColor" opacity="0.35"/>
+    <rect x="20" y="40" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="47" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="44" width="92" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="180" y="44" width="32" height="4" rx="1" fill="currentColor" opacity="0.35"/>
+    <rect x="20" y="60" width="200" height="14" rx="3" fill="currentColor" opacity="0.16"/>
+    <circle cx="30" cy="67" r="3" fill="currentColor"/>
+    <rect x="40" y="64" width="68" height="4" rx="1" fill="currentColor" opacity="0.75"/>
+    <rect x="180" y="64" width="32" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="20" y="80" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="87" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="84" width="76" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Territory Action Plan</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_call_plan, tn_rep_dim, tn_targeting</span>
+      <span class="count">24 reps</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Insight">
+    <div class="card-top">
+      <span class="art-status" style="color:#4530D9">
+        <span class="ring"></span>Insight
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#4530D9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="98" y="14" width="44" height="20" rx="4" fill="currentColor"/>
+    <line x1="120" y1="34" x2="60"  y2="56" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <line x1="120" y1="34" x2="120" y2="56" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <line x1="120" y1="34" x2="180" y2="56" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <rect x="36"  y="56" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1.4"/>
+    <rect x="96"  y="56" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1.4"/>
+    <rect x="156" y="56" width="48" height="20" rx="4" fill="currentColor" opacity="0.85"/>
+    <line x1="60"  y1="76" x2="60"  y2="96" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <line x1="180" y1="76" x2="180" y2="96" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4"/>
+    <rect x="36"  y="96" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+    <rect x="156" y="96" width="48" height="20" rx="4" fill="white" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Top drivers of HCP churn</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_hcp_calls, tn_engagement</span>
+      <span class="count">12 drivers</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <path d="M22,90 L52,82 L82,68 L112,72 L142,52 L172,40 L202,30 L218,22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22,98 L52,96 L82,90 L112,86 L142,78 L172,72 L202,68 L218,62" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.5"/>
+    <circle cx="218" cy="22" r="3" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Market Share Movement</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_share_weekly, tn_competitor_dim</span>
+      <span class="count">9 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Predict">
+    <div class="card-top">
+      <span class="art-status" style="color:#B45309">
+        <span class="ring"></span>Predict
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#B45309"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="22" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <line x1="22" y1="20"  x2="22"  y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <circle cx="48"  cy="92" r="4" fill="currentColor" opacity="0.55"/>
+    <circle cx="74"  cy="78" r="5" fill="currentColor" opacity="0.7"/>
+    <circle cx="96"  cy="84" r="3" fill="currentColor" opacity="0.45"/>
+    <circle cx="118" cy="60" r="6" fill="currentColor"/>
+    <circle cx="140" cy="68" r="4" fill="currentColor" opacity="0.65"/>
+    <circle cx="166" cy="44" r="7" fill="currentColor"/>
+    <circle cx="188" cy="52" r="4" fill="currentColor" opacity="0.6"/>
+    <circle cx="210" cy="34" r="5" fill="currentColor" opacity="0.85"/>
+    <path d="M30,98 Q120,60 215,32" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity="0.5"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Lead-scoring v2</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">ml · lead_score_v2</span>
+      <span class="count">0.87 AUC</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <rect x="32"  y="72" width="22" height="38" rx="2" fill="currentColor" opacity="0.45"/>
+    <rect x="64"  y="56" width="22" height="54" rx="2" fill="currentColor" opacity="0.6"/>
+    <rect x="96"  y="40" width="22" height="70" rx="2" fill="currentColor" opacity="0.85"/>
+    <rect x="128" y="50" width="22" height="60" rx="2" fill="currentColor" opacity="0.55"/>
+    <rect x="160" y="28" width="22" height="82" rx="2" fill="currentColor"/>
+    <rect x="192" y="62" width="22" height="48" rx="2" fill="currentColor" opacity="0.5"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Regional Performance</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_sales_fact, tn_region_dim</span>
+      <span class="count">11 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Insight">
+    <div class="card-top">
+      <span class="art-status" style="color:#4530D9">
+        <span class="ring"></span>Insight
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#4530D9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="30" width="160" height="70" rx="6" fill="white" stroke="currentColor" stroke-opacity="0.35"/>
+    <text x="60" y="74" font-family="Geist, sans-serif" font-size="26" font-weight="600" fill="currentColor">+4.2%</text>
+    <path d="M138,82 L150,74 L162,68 L174,58 L186,50" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="186" cy="50" r="2.5" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Anomaly: Mid-Atlantic dip</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">auto · anomaly_apr</span>
+      <span class="count">3 actions</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="App">
+    <div class="card-top">
+      <span class="art-status" style="color:#0EA5E9">
+        <span class="ring"></span>App
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0EA5E9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="20" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="27" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="24" width="80" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="180" y="24" width="32" height="4" rx="1" fill="currentColor" opacity="0.35"/>
+    <rect x="20" y="40" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="47" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="44" width="92" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="180" y="44" width="32" height="4" rx="1" fill="currentColor" opacity="0.35"/>
+    <rect x="20" y="60" width="200" height="14" rx="3" fill="currentColor" opacity="0.16"/>
+    <circle cx="30" cy="67" r="3" fill="currentColor"/>
+    <rect x="40" y="64" width="68" height="4" rx="1" fill="currentColor" opacity="0.75"/>
+    <rect x="180" y="64" width="32" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="20" y="80" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="87" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="84" width="76" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Pre-Call Briefing Gen.</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_hcp_master, tn_call_history</span>
+      <span class="count">38 reps</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="120" cy="65" r="42" fill="none" stroke="currentColor" stroke-width="14" opacity="0.18"/>
+    <circle cx="120" cy="65" r="42" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="120 264" transform="rotate(-90 120 65)"/>
+    <circle cx="120" cy="65" r="42" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="60 264" stroke-dashoffset="-120" transform="rotate(-90 120 65)" opacity="0.55"/>
+    <text x="120" y="70" font-family="Geist, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="currentColor">62%</text>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Speciality Mix</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_hcp_master, tn_specialty_dim</span>
+      <span class="count">5 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Predict">
+    <div class="card-top">
+      <span class="art-status" style="color:#B45309">
+        <span class="ring"></span>Predict
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#B45309"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="22" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <line x1="22" y1="20"  x2="22"  y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <circle cx="48"  cy="92" r="4" fill="currentColor" opacity="0.55"/>
+    <circle cx="74"  cy="78" r="5" fill="currentColor" opacity="0.7"/>
+    <circle cx="96"  cy="84" r="3" fill="currentColor" opacity="0.45"/>
+    <circle cx="118" cy="60" r="6" fill="currentColor"/>
+    <circle cx="140" cy="68" r="4" fill="currentColor" opacity="0.65"/>
+    <circle cx="166" cy="44" r="7" fill="currentColor"/>
+    <circle cx="188" cy="52" r="4" fill="currentColor" opacity="0.6"/>
+    <circle cx="210" cy="34" r="5" fill="currentColor" opacity="0.85"/>
+    <path d="M30,98 Q120,60 215,32" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity="0.5"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Churn risk by segment</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">ml · churn_v3</span>
+      <span class="count">5 segments</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Briefing">
+    <div class="card-top">
+      <span class="art-status" style="color:#C53030">
+        <span class="ring"></span>Briefing
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#C53030"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="20" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="27" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="24" width="80" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="180" y="24" width="32" height="4" rx="1" fill="currentColor" opacity="0.35"/>
+    <rect x="20" y="40" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="47" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="44" width="92" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="180" y="44" width="32" height="4" rx="1" fill="currentColor" opacity="0.35"/>
+    <rect x="20" y="60" width="200" height="14" rx="3" fill="currentColor" opacity="0.16"/>
+    <circle cx="30" cy="67" r="3" fill="currentColor"/>
+    <rect x="40" y="64" width="68" height="4" rx="1" fill="currentColor" opacity="0.75"/>
+    <rect x="180" y="64" width="32" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+    <rect x="20" y="80" width="200" height="14" rx="3" fill="currentColor" opacity="0.08"/>
+    <circle cx="30" cy="87" r="3" fill="currentColor" opacity="0.55"/>
+    <rect x="40" y="84" width="76" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Weekly Territory Review</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">auto · territory_weekly</span>
+      <span class="count">Weekly</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <rect x="32"  y="72" width="22" height="38" rx="2" fill="currentColor" opacity="0.45"/>
+    <rect x="64"  y="56" width="22" height="54" rx="2" fill="currentColor" opacity="0.6"/>
+    <rect x="96"  y="40" width="22" height="70" rx="2" fill="currentColor" opacity="0.85"/>
+    <rect x="128" y="50" width="22" height="60" rx="2" fill="currentColor" opacity="0.55"/>
+    <rect x="160" y="28" width="22" height="82" rx="2" fill="currentColor"/>
+    <rect x="192" y="62" width="22" height="48" rx="2" fill="currentColor" opacity="0.5"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Mid-Atlantic Deep Dive</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_sales_fact, tn_hcp_master</span>
+      <span class="count">7 Vizs</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Insight">
+    <div class="card-top">
+      <span class="art-status" style="color:#4530D9">
+        <span class="ring"></span>Insight
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#4530D9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <path d="M22,90 L52,82 L82,68 L112,72 L142,52 L172,40 L202,30 L218,22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22,98 L52,96 L82,90 L112,86 L142,78 L172,72 L202,68 L218,62" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.5"/>
+    <circle cx="218" cy="22" r="3" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">What changed last week?</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">auto · weekly_diff</span>
+      <span class="count">Auto-run</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="App">
+    <div class="card-top">
+      <span class="art-status" style="color:#0EA5E9">
+        <span class="ring"></span>App
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0EA5E9"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="30" width="160" height="70" rx="6" fill="white" stroke="currentColor" stroke-opacity="0.35"/>
+    <text x="60" y="74" font-family="Geist, sans-serif" font-size="26" font-weight="600" fill="currentColor">+4.2%</text>
+    <path d="M138,82 L150,74 L162,68 L174,58 L186,50" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="186" cy="50" r="2.5" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Quarterly Variance Walk</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_finance_actuals, tn_plan</span>
+      <span class="count">9 users</span>
+    </div>
+  </div>
+  <div class="art-card" data-type="Vizpad">
+    <div class="card-top">
+      <span class="art-status" style="color:#0F8A4A">
+        <span class="ring"></span>Vizpad
+      </span>
+      <button class="more-btn" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+    <div class="preview" style="color:#0F8A4A"><svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.18"/>
+    <path d="M22,90 L52,82 L82,68 L112,72 L142,52 L172,40 L202,30 L218,22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22,98 L52,96 L82,90 L112,86 L142,78 L172,72 L202,68 L218,62" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.5"/>
+    <circle cx="218" cy="22" r="3" fill="currentColor"/>
+  </svg></div>
+    <div class="card-info">
+      <div class="card-title">Competitor Share Tracker</div>
+    </div>
+    <div class="card-foot">
+      <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+      <span class="tag-text">tn_share_weekly, tn_competitor_dim</span>
+      <span class="count">6 Vizs</span>
+    </div>
+  </div></div>
+
+        <div id="art-list">
+          <div class="art-list-header">
+            <span>Type</span><span>Name</span><span>Source</span><span>Count</span><span></span>
+          </div>
+          
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Q4 Sales Performance</span>
+    <span class="list-tags">tn_sales_fact, tn_territory_dim</span>
+    <span class="list-count">12 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">HCP Engagement Trends</span>
+    <span class="list-tags">tn_hcp_calls, tn_hcp_master, tn_geo</span>
+    <span class="list-count">8 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Insight">
+    <span class="list-status" style="color:#4530D9">
+      <span class="ring"></span>Insight
+    </span>
+    <span class="list-title">Why did Drug X dip in March?</span>
+    <span class="list-tags">tn_rx_volume, tn_geo_dim</span>
+    <span class="list-count">Auto-run</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Predict">
+    <span class="list-status" style="color:#B45309">
+      <span class="ring"></span>Predict
+    </span>
+    <span class="list-title">Q3 Pipeline Forecast</span>
+    <span class="list-tags">tn_pipeline, tn_quota</span>
+    <span class="list-count">ML model</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Briefing">
+    <span class="list-status" style="color:#C53030">
+      <span class="ring"></span>Briefing
+    </span>
+    <span class="list-title">Pipeline coverage briefing</span>
+    <span class="list-tags">auto · pipeline_coverage_v3</span>
+    <span class="list-count">Weekly</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Drug X Volume by District</span>
+    <span class="list-tags">tn_rx_volume, tn_geo_dim</span>
+    <span class="list-count">6 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="App">
+    <span class="list-status" style="color:#0EA5E9">
+      <span class="ring"></span>App
+    </span>
+    <span class="list-title">Territory Action Plan</span>
+    <span class="list-tags">tn_call_plan, tn_rep_dim, tn_targeting</span>
+    <span class="list-count">24 reps</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Insight">
+    <span class="list-status" style="color:#4530D9">
+      <span class="ring"></span>Insight
+    </span>
+    <span class="list-title">Top drivers of HCP churn</span>
+    <span class="list-tags">tn_hcp_calls, tn_engagement</span>
+    <span class="list-count">12 drivers</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Market Share Movement</span>
+    <span class="list-tags">tn_share_weekly, tn_competitor_dim</span>
+    <span class="list-count">9 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Predict">
+    <span class="list-status" style="color:#B45309">
+      <span class="ring"></span>Predict
+    </span>
+    <span class="list-title">Lead-scoring v2</span>
+    <span class="list-tags">ml · lead_score_v2</span>
+    <span class="list-count">0.87 AUC</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Regional Performance</span>
+    <span class="list-tags">tn_sales_fact, tn_region_dim</span>
+    <span class="list-count">11 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Insight">
+    <span class="list-status" style="color:#4530D9">
+      <span class="ring"></span>Insight
+    </span>
+    <span class="list-title">Anomaly: Mid-Atlantic dip</span>
+    <span class="list-tags">auto · anomaly_apr</span>
+    <span class="list-count">3 actions</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="App">
+    <span class="list-status" style="color:#0EA5E9">
+      <span class="ring"></span>App
+    </span>
+    <span class="list-title">Pre-Call Briefing Gen.</span>
+    <span class="list-tags">tn_hcp_master, tn_call_history</span>
+    <span class="list-count">38 reps</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Speciality Mix</span>
+    <span class="list-tags">tn_hcp_master, tn_specialty_dim</span>
+    <span class="list-count">5 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Predict">
+    <span class="list-status" style="color:#B45309">
+      <span class="ring"></span>Predict
+    </span>
+    <span class="list-title">Churn risk by segment</span>
+    <span class="list-tags">ml · churn_v3</span>
+    <span class="list-count">5 segments</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Briefing">
+    <span class="list-status" style="color:#C53030">
+      <span class="ring"></span>Briefing
+    </span>
+    <span class="list-title">Weekly Territory Review</span>
+    <span class="list-tags">auto · territory_weekly</span>
+    <span class="list-count">Weekly</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Mid-Atlantic Deep Dive</span>
+    <span class="list-tags">tn_sales_fact, tn_hcp_master</span>
+    <span class="list-count">7 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Insight">
+    <span class="list-status" style="color:#4530D9">
+      <span class="ring"></span>Insight
+    </span>
+    <span class="list-title">What changed last week?</span>
+    <span class="list-tags">auto · weekly_diff</span>
+    <span class="list-count">Auto-run</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="App">
+    <span class="list-status" style="color:#0EA5E9">
+      <span class="ring"></span>App
+    </span>
+    <span class="list-title">Quarterly Variance Walk</span>
+    <span class="list-tags">tn_finance_actuals, tn_plan</span>
+    <span class="list-count">9 users</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+  <div class="art-list-row" data-type="Vizpad">
+    <span class="list-status" style="color:#0F8A4A">
+      <span class="ring"></span>Vizpad
+    </span>
+    <span class="list-title">Competitor Share Tracker</span>
+    <span class="list-tags">tn_share_weekly, tn_competitor_dim</span>
+    <span class="list-count">6 Vizs</span>
+    <button class="list-more" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </div>
+        </div>
+
+      </div><!-- /art-wrap -->
+
+      <!-- ②  Briefing detail view -->
+      
+  <div id="briefing-view">
+    <!-- BD Header -->
+    <div class="bd-header">
+      <div class="bd-crumb">
+        <button class="bd-back-btn" id="bd-back">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          Back to Artifacts
+        </button>
+        <span class="bd-crumb-sep">/</span>
+        <span class="bd-crumb-cur" id="bd-crumb-title">Briefing</span>
+      </div>
+      <div class="bd-title-row">
+        <div>
+          <h2 class="bd-title" id="bd-title-text">Pipeline coverage briefing</h2>
+          <p class="bd-sub">Auto-generated · Runs weekly · pipeline_coverage_v3</p>
+        </div>
+        <div class="bd-hdr-actions">
+          <button class="art-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run now
+          </button>
+          <button class="art-btn primary">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Schedule
+          </button>
+        </div>
+      </div>
+      <!-- Config tabs -->
+      <div class="bd-tab-bar">
+        <button class="bd-tab active" data-tab="summary">Summary</button>
+        <button class="bd-tab" data-tab="steps">Steps</button>
+        <button class="bd-tab" data-tab="triggers">Triggers</button>
+        <button class="bd-tab" data-tab="outputs">Outputs</button>
+        <button class="bd-tab" data-tab="history">History <span class="bd-tab-count">2</span></button>
+      </div>
+    </div>
+    <!-- BD scrollable body -->
+    <div class="bd-body">
+      <div class="bd-pane active" data-pane="summary">
+  <article class="briefing-output">
+    <div class="briefing-kicker">Generated summary</div>
+    <h2>OCREVUS BUSINESS REVIEW MEETING (BRM) DECK</h2>
+    <p class="briefing-subtitle">January 2025 | National &amp; Territory Performance Analysis</p>
+
+    <section class="output-section">
+      <h3>SLIDE 1 - Executive Summary</h3>
+      <h4>Headline Findings</h4>
+      <ul class="finding-list">
+        <li><strong>Net Sales Pressure Persists:</strong> Ocrevus national net sales in January 2025 reached <b>$460.3M</b>, declining <b>-1.9% MoM</b> versus December 2024 and <b>-4.5% YoY</b> versus January 2024. The 3-month rolling average now sits at <b>$446.1M</b>, down from the July 2024 peak of $491.5M.</li>
+        <li><strong>Chargeback Spike is the Critical Alert:</strong> January chargebacks surged to <b>$159.5M</b>, or <b>23.4% of WAC</b>, the highest single-month chargeback rate in at least 12 months. This represents an incremental $20-25M headwind on net sales realization versus the prior-year average.</li>
+        <li><strong>Top 3 Territories Dominate, But All Are Decelerating:</strong> Pennsylvania, Florida-Puerto Rico, and New York Metro account for <b>33.1%</b> of national net sales, but all three posted steep 3-month net sales declines.</li>
+        <li><strong>Ocrevus Holds #1 Competitive Position:</strong> Ocrevus leads the MS therapy market with <b>36.8% IQVIA share</b>, ahead of TYSABRI at 10.3% and KESIMPTA at 9.3%.</li>
+        <li><strong>Account Concentration is a Risk:</strong> The top 50 accounts represent <b>51.2%</b> of total WAC sales. The top account alone represents 3.1% of WAC sales, requiring continued concentration monitoring.</li>
+      </ul>
+    </section>
+
+    <section class="output-section">
+      <h3>SLIDE 2 - National Performance Scorecard</h3>
+      <h4>January 2025 Key Performance Indicators</h4>
+      <table class="output-table">
+        <thead><tr><th>Metric</th><th>Value</th><th>vs. Prior Month</th><th>vs. Prior Year</th></tr></thead>
+        <tbody>
+          <tr><td>WAC Sales</td><td>$682.6M</td><td>+$18.1M (+2.7%)</td><td>+3.1%</td></tr>
+          <tr><td>Net Sales</td><td>$460.3M</td><td>-$8.7M (-1.9%)</td><td>-4.5%</td></tr>
+          <tr><td>Units</td><td>33,508</td><td>-184 units (-0.5%)</td><td>-1.4%</td></tr>
+          <tr><td>Chargeback Discount Rate</td><td>23.4%</td><td>+3.3 ppt</td><td>+2.9 ppt</td></tr>
+          <tr><td>3M Rolling Avg Net Sales</td><td>$446.1M</td><td>-</td><td>-</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Gross-to-Net Waterfall - January 2025</h4>
+      <table class="output-table compact">
+        <thead><tr><th>Component</th><th>$ Amount</th><th>% of WAC</th></tr></thead>
+        <tbody>
+          <tr><td>WAC Sales</td><td>$682.6M</td><td>100.0%</td></tr>
+          <tr><td>(-) Chargebacks</td><td>-$159.5M</td><td>-23.4%</td></tr>
+          <tr><td>(-) ONA Rebates</td><td>-$0.0M</td><td>0.0%</td></tr>
+          <tr><td>(-) GIO Rebates</td><td>-$0.0M</td><td>0.0%</td></tr>
+          <tr><td>(-) Brand GPO Rebates</td><td>-$0.0M</td><td>0.0%</td></tr>
+          <tr><td><b>Net Sales (Reported)</b></td><td><b>$460.3M</b></td><td><b>67.4% of WAC</b></td></tr>
+        </tbody>
+      </table>
+      <p class="data-note"><strong>Data note:</strong> Chargebacks are the sole itemized discount driver in January 2025. A residual gap of approximately $62.8M exists between WAC minus stated chargebacks and reported net sales; finance should confirm whether unreported adjustments or accruals are missing from this dataset.</p>
+    </section>
+
+    <section class="output-section">
+      <h3>SLIDE 3 - Territory Performance Rankings</h3>
+      <table class="output-table">
+        <thead><tr><th>Rank</th><th>Territory</th><th>Region</th><th>Cumul. Net Sales</th><th>National Share</th><th>3M Growth</th></tr></thead>
+        <tbody>
+          <tr><td>#1</td><td>Pennsylvania</td><td>NORTHEAST</td><td>$593.5B*</td><td>12.51%</td><td class="neg">-18.8%</td></tr>
+          <tr><td>#2</td><td>Florida - Puerto Rico</td><td>SOUTHERNSTARS</td><td>$519.0B*</td><td>10.94%</td><td class="neg">-26.8%</td></tr>
+          <tr><td>#3</td><td>New York Metro</td><td>NORTHEAST</td><td>$458.7B*</td><td>9.67%</td><td class="neg">-15.3%</td></tr>
+          <tr><td>#4</td><td>Ohio</td><td>MIDWEST</td><td>$332.6B*</td><td>7.01%</td><td class="neg">-23.8%</td></tr>
+          <tr><td>#5</td><td>Nevada - Utah - Colorado</td><td>WEST</td><td>$303.7B*</td><td>6.40%</td><td class="neg">-25.4%</td></tr>
+        </tbody>
+      </table>
+      <p class="data-note">*Cumulative net sales over 94 active months, April 2017 through January 2025. All top territories are decelerating, making the January chargeback and volume softness a national BRM priority.</p>
+    </section>
+  </article></div>
+      <div class="bd-pane" data-pane="steps">
+  <div class="steps-chat-pane">
+    <div class="cv-chat-panel steps-chat-rail">
+      <div class="cv-hdr">
+        <span class="cv-hdr-title">Mission chat</span>
+        <button class="icon-btn" title="More options">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+      </div>
+      <div class="cv-messages">
+  <div class="cv-msg cv-msg-user">
+    <div class="cv-bubble cv-bubble-user">I want to create a BRM meeting deck for the Ocrevus sales nationally and by territory. Create a deep plan</div>
+  </div>
+  <div class="cv-msg cv-msg-ai">
+    <div class="cv-avatar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+    </div>
+    <div class="cv-ai-body">
+      <div class="cv-bubble cv-bubble-ai">Generated 11 step(s) for: I want to create a BRM meeting deck for the Ocrevus sales nationally and by territory. Create a deep plan</div>
+      <button class="cv-action-chip">Executing generated plan</button>
+      <div class="cv-status-msg">Execution complete. View results in the <strong>Summary</strong> tab.</div>
+    </div>
+  </div></div>
+      <div class="cv-input-area">
+        <textarea class="cv-textarea" placeholder="Ask Kaiya to refine these steps..." rows="3"></textarea>
+        <div class="cv-tools">
+          <div class="cv-dataset-select">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>
+            <span>Gene_Sales_BV_Dedu</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <button class="cv-send" title="Send">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="steps-chat-plan">
+      <div class="steps-chat-plan-head">
+        <span>Mission plan</span>
+        <b>11-step analysis workflow</b>
+      </div>
+      
+  <div class="steps-section">
+    <div class="steps-hdr">
+      <span class="steps-title">Analysis Steps</span>
+      <span class="steps-count">(11)</span>
+      <button class="icon-btn" title="Copy steps">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <div class="steps-hdr-actions"></div>
+    </div>
+    <div class="steps-list">
+  <details class="step-item" open>
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 1</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull national Ocrevus gross sales, net sales, units, and discounts over time for trend analysis</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid">
+        <div class="step-detail-block">
+          <h4>Goal</h4>
+          <p>Understand how Ocrevus national sales have trended over time across volume, gross revenue, net revenue, and discount components.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>What data is gathered</h4>
+          <p>Monthly Ocrevus sales data at the national level including units sold, WAC sales, net sales after rebates and discounts, and itemized discount/rebate line items.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Filters applied</h4>
+          <p>Only Ocrevus brand records are included. Competitor products are excluded from this national trend pull.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>How it is processed</h4>
+          <p>All metrics are summed monthly across all sites nationally. Discount components including chargebacks, ONA rebates, GIO rebates, and GPO rebates are captured separately for gross-to-net waterfall analysis.</p>
+        </div>
+        <div class="step-detail-block wide">
+          <h4>Output</h4>
+          <p>A monthly time series of national Ocrevus sales enabling trend analysis, gross-to-net waterfall review, and seasonality identification.</p>
+          <code>ocrevus_national_trend</code>
+        </div>
+      </div>
+      <details class="sql-instructions">
+        <summary>
+          <span>SQL instructions</span>
+          <small>Show generation details</small>
+        </summary>
+        <div class="sql-body">
+          <ol>
+            <li>Select month, brand, national geography, units, WAC sales, net sales, chargebacks, ONA rebates, GIO rebates, and brand GPO rebates from the finance sales fact table.</li>
+            <li>Filter to <code>brand = 'OCREVUS'</code> and national-level geography rows only.</li>
+            <li>Group by calendar month and brand, summing all revenue, unit, and discount fields.</li>
+            <li>Compute discount rate as total itemized discounts divided by WAC sales.</li>
+            <li>Order ascending by month so downstream Python can compute rolling averages, seasonality, and gross-to-net waterfall deltas.</li>
+          </ol>
+          <pre><code>create or replace table ocrevus_national_trend as
+select
+  sales_month,
+  sum(units) as units,
+  sum(wac_sales) as wac_sales,
+  sum(net_sales) as net_sales,
+  sum(chargebacks) as chargebacks,
+  sum(ona_rebates) as ona_rebates,
+  sum(gio_rebates) as gio_rebates,
+  sum(brand_gpo_rebates) as brand_gpo_rebates
+from finance_sales_monthly
+where upper(brand_name) = 'OCREVUS'
+  and geography_level = 'NATIONAL'
+group by sales_month
+order by sales_month;</code></pre>
+        </div>
+      </details>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 2</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull Ocrevus sales by territory (ecosystem) for regional performance comparison</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull Ocrevus sales by territory (ecosystem) for regional performance comparison.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 3</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull top Ocrevus accounts (sites and corporate parents) by sales for account-level BRM insights</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull top Ocrevus accounts (sites and corporate parents) by sales for account-level BRM insights.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 4</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull competitive landscape data to compare Ocrevus vs. competitor product sales by territory</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull competitive landscape data to compare Ocrevus vs. competitor product sales by territory.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 5</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull gross-to-net bridge data from finance table for national financial summary</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull gross-to-net bridge data from finance table for national financial summary.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 6</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute national trend KPIs, period-over-period growth, gross-to-net waterfall, and moving averages</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute national trend KPIs, period-over-period growth, gross-to-net waterfall, and moving averages.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 7</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute territory-level performance rankings, growth rates, and index vs. national average for BRM territory comparison</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute territory-level performance rankings, growth rates, and index vs. national average for BRM territory comparison.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 8</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute market share and competitive positioning metrics for Ocrevus by territory</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute market share and competitive positioning metrics for Ocrevus by territory.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 9</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute top account analysis with concentration metrics, Kaiser vs. non-Kaiser split, and account-level rankings</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute top account analysis with concentration metrics, Kaiser vs. non-Kaiser split, and account-level rankings.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 10</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Build a BRM-ready integrated scorecard combining national KPIs, territory rankings, competitive share, and account consolidation</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Build a BRM-ready integrated scorecard combining national KPIs, territory rankings, competitive share, and account consolidation.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 11</span>
+      <span class="step-badge step-badge-summary"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>&nbsp;Summary</span>
+      <span class="step-desc">Generate the full BRM meeting deck narrative with national and territory insights, competitive positioning, and account analysis</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Generate the full BRM meeting deck narrative with national and territory insights, competitive positioning, and account analysis.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details></div>
+  </div>
+    </div>
+  </div></div>
+      <div class="bd-pane" data-pane="triggers">
+  <div class="trigger-pane">
+    <div class="pane-step-label">Step</div>
+    <h2>Triggers</h2>
+    <p class="pane-lede">How and when this Mission runs. Multiple triggers can be active at once.</p>
+
+    <section class="trigger-card">
+      <div class="trigger-card-head">
+        <div class="trigger-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="trigger-title">
+          <h3>On a Schedule</h3>
+          <p>Run this mission automatically on a cadence</p>
+        </div>
+        <button class="trigger-toggle is-on" aria-label="Schedule trigger enabled"><span></span></button>
+      </div>
+      <div class="trigger-card-body">
+        <div class="trigger-segments">
+          <button>Hourly</button>
+          <button>Daily</button>
+          <button>Weekly</button>
+          <button class="active">Monthly</button>
+          <button>Custom</button>
+        </div>
+        <div class="trigger-fields">
+          <label>
+            <span>Day</span>
+            <div class="select-like">Monday <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></div>
+          </label>
+          <label>
+            <span>Time</span>
+            <div class="select-like">7:00 AM <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></div>
+          </label>
+          <label>
+            <span>Timezone</span>
+            <div class="select-like">America/New_York <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="trigger-card">
+      <div class="trigger-card-head">
+        <div class="trigger-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.75 13.52 9 19.75 12 13.52 15 12 21.25 10.48 15 4.25 12 10.48 9 12 2.75Z"/></svg>
+        </div>
+        <div class="trigger-title">
+          <h3>From Kaiya Chat</h3>
+          <p>Fire when a user asks something matching these phrases</p>
+        </div>
+        <button class="trigger-toggle is-on" aria-label="Chat trigger enabled"><span></span></button>
+      </div>
+      <div class="trigger-card-body">
+        <div class="query-list">
+          <div class="query-row"><span>✦</span><b>"BRM deck for Ocrevus"</b><button aria-label="Remove query">×</button></div>
+          <div class="query-row"><span>✦</span><b>"Ocrevus monthly review"</b><button aria-label="Remove query">×</button></div>
+          <button class="query-add"><span>+</span>Add a sample query, e.g. 'BRM deck for Ocrevus'...</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+      <div class="bd-pane" data-pane="outputs">
+  <div class="outputs-pane">
+    <div class="pane-step-label">Step</div>
+    <h2>Outputs</h2>
+    <p class="pane-lede">Choose what this Mission creates after the plan finishes running.</p>
+    <section class="trigger-card output-option-card active">
+      <div class="trigger-card-head">
+        <div class="trigger-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div class="trigger-title">
+          <h3>PPT Deck</h3>
+          <p>Create a presentation-ready BRM deck with slide titles, executive summary, KPI scorecards, and evidence links.</p>
+        </div>
+        <span class="output-pill">Selected</span>
+      </div>
+      <div class="trigger-card-body output-detail-row">
+        <span><b>Format</b> PowerPoint deck</span>
+        <span><b>Destination</b> Artifacts library</span>
+        <span><b>Source</b> BRM mission run</span>
+      </div>
+    </section>
+
+    <section class="trigger-card output-option-card">
+      <div class="trigger-card-head">
+        <div class="trigger-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+        </div>
+        <div class="trigger-title">
+          <h3>Kaiya App</h3>
+          <p>Generate an interactive Kaiya app for exploring territories, trends, accounts, and next-best follow-up questions.</p>
+        </div>
+        <span class="output-pill muted">Optional</span>
+      </div>
+    </section>
+
+    <section class="trigger-card output-option-card">
+      <div class="trigger-card-head">
+        <div class="trigger-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        </div>
+        <div class="trigger-title">
+          <h3>In-app briefing</h3>
+          <p>Published to the Kaiya home page as a generated BRM briefing with narrative summary, KPI tables, and territory rankings.</p>
+        </div>
+        <span class="output-pill muted">Optional</span>
+      </div>
+    </section>
+
+    <section class="trigger-card output-option-card">
+      <div class="trigger-card-head">
+        <div class="trigger-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+        </div>
+        <div class="trigger-title">
+          <h3>Data tables</h3>
+          <p>Saves the national trend, gross-to-net waterfall, and territory ranking tables for downstream reuse.</p>
+        </div>
+        <span class="output-pill muted">Optional</span>
+      </div>
+    </section>
+  </div></div>
+      <div class="bd-pane" data-pane="history">
+  <div class="history-pane">
+    <div class="history-head">
+      <div>
+        <h2>History</h2>
+        <p>Every run this mission has produced, most recent first. Open a briefing from the conversation when available.</p>
+      </div>
+      <div class="history-stats" aria-label="Mission run metrics">
+        <div>
+          <strong>2</strong>
+          <span>Total runs</span>
+        </div>
+        <div>
+          <strong>100%</strong>
+          <span>Success rate</span>
+        </div>
+        <div>
+          <strong>359s</strong>
+          <span>Avg duration</span>
+          <small>Based on loaded runs</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-table" role="table" aria-label="Mission run history">
+      <div class="history-row history-row-head" role="row">
+        <span role="columnheader">Date</span>
+        <span role="columnheader">Briefing headline</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader">Duration</span>
+      </div>
+      <button class="history-row is-latest" role="row">
+        <span class="history-date" role="cell"><b>May 20</b><small>04:10 PM</small></span>
+        <span class="history-title" role="cell"><b>&quot;Feature adoption cuts churn by 6.5 points&quot;</b><small><em>Latest</em><em>Briefing</em></small></span>
+        <span role="cell"><mark class="history-status">Success</mark></span>
+        <span class="history-duration" role="cell">368s</span>
+      </button>
+      <button class="history-row" role="row">
+        <span class="history-date" role="cell"><b>May 20</b><small>04:00 PM</small></span>
+        <span class="history-title" role="cell"><b>&quot;Feature adoption drives 10-point churn spread&quot;</b><small><em>Briefing</em></small></span>
+        <span role="cell"><mark class="history-status">Success</mark></span>
+        <span class="history-duration" role="cell">349s</span>
+      </button>
+    </div>
+
+    <div class="history-foot">
+      <span>Showing 2 of 2 runs</span>
+      <button disabled>Load older runs</button>
+    </div>
+  </div></div>
+    </div>
+  </div>
+
+      <!-- ③  Chat + Steps split view -->
+      
+  <div id="chat-view">
+    <!-- Left: Chat Panel -->
+    <div class="cv-chat-panel">
+      <div class="cv-hdr">
+        <span class="cv-hdr-title">Chat</span>
+        <button class="icon-btn" title="Settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="cv-messages" id="cv-messages">
+  <div class="cv-msg cv-msg-user">
+    <div class="cv-bubble cv-bubble-user">I want to create a BRM meeting deck for the Ocrevus sales nationally and by territory. Create a deep plan</div>
+  </div>
+  <div class="cv-msg cv-msg-ai">
+    <div class="cv-avatar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+    </div>
+    <div class="cv-ai-body">
+      <div class="cv-bubble cv-bubble-ai">Generated 11 step(s) for: I want to create a BRM meeting deck for the Ocrevus sales nationally and by territory. Create a deep plan</div>
+      <button class="cv-action-chip">Executing generated plan</button>
+      <div class="cv-status-msg">Execution complete. View results in the <strong>Summary</strong> tab.</div>
+    </div>
+  </div></div>
+      <div class="cv-input-area">
+        <textarea class="cv-textarea" id="cv-input" placeholder="Describe your mission or ask Kaiya to refine the plan..." rows="3"></textarea>
+        <div class="cv-tools">
+          <div class="cv-dataset-select">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>
+            <span>Gene_Sales_BV_Dedu</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <button class="icon-btn" title="Attach file">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <button class="icon-btn" title="Voice input">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button class="cv-send" id="cv-send" title="Send">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Right: Steps panel (same tabs + steps, with back button) -->
+    <div class="cv-steps-panel">
+      <div class="cv-steps-hdr-row">
+        <button class="bd-back-btn" id="cv-back">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          Back to Briefing
+        </button>
+      </div>
+      <div class="bd-tab-bar" style="margin-top:12px; padding: 0 0 0 0;">
+        <button class="bd-tab">Basic Information</button>
+        <button class="bd-tab active">Mission Steps</button>
+        <button class="bd-tab">Summary</button>
+        <button class="bd-tab">Triggers</button>
+        <button class="bd-tab">Outputs</button>
+      </div>
+      
+  <div class="steps-section">
+    <div class="steps-hdr">
+      <span class="steps-title">Analysis Steps</span>
+      <span class="steps-count">(11)</span>
+      <button class="icon-btn" title="Copy steps">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <div class="steps-hdr-actions"></div>
+    </div>
+    <div class="steps-list">
+  <details class="step-item" open>
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 1</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull national Ocrevus gross sales, net sales, units, and discounts over time for trend analysis</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid">
+        <div class="step-detail-block">
+          <h4>Goal</h4>
+          <p>Understand how Ocrevus national sales have trended over time across volume, gross revenue, net revenue, and discount components.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>What data is gathered</h4>
+          <p>Monthly Ocrevus sales data at the national level including units sold, WAC sales, net sales after rebates and discounts, and itemized discount/rebate line items.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Filters applied</h4>
+          <p>Only Ocrevus brand records are included. Competitor products are excluded from this national trend pull.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>How it is processed</h4>
+          <p>All metrics are summed monthly across all sites nationally. Discount components including chargebacks, ONA rebates, GIO rebates, and GPO rebates are captured separately for gross-to-net waterfall analysis.</p>
+        </div>
+        <div class="step-detail-block wide">
+          <h4>Output</h4>
+          <p>A monthly time series of national Ocrevus sales enabling trend analysis, gross-to-net waterfall review, and seasonality identification.</p>
+          <code>ocrevus_national_trend</code>
+        </div>
+      </div>
+      <details class="sql-instructions">
+        <summary>
+          <span>SQL instructions</span>
+          <small>Show generation details</small>
+        </summary>
+        <div class="sql-body">
+          <ol>
+            <li>Select month, brand, national geography, units, WAC sales, net sales, chargebacks, ONA rebates, GIO rebates, and brand GPO rebates from the finance sales fact table.</li>
+            <li>Filter to <code>brand = 'OCREVUS'</code> and national-level geography rows only.</li>
+            <li>Group by calendar month and brand, summing all revenue, unit, and discount fields.</li>
+            <li>Compute discount rate as total itemized discounts divided by WAC sales.</li>
+            <li>Order ascending by month so downstream Python can compute rolling averages, seasonality, and gross-to-net waterfall deltas.</li>
+          </ol>
+          <pre><code>create or replace table ocrevus_national_trend as
+select
+  sales_month,
+  sum(units) as units,
+  sum(wac_sales) as wac_sales,
+  sum(net_sales) as net_sales,
+  sum(chargebacks) as chargebacks,
+  sum(ona_rebates) as ona_rebates,
+  sum(gio_rebates) as gio_rebates,
+  sum(brand_gpo_rebates) as brand_gpo_rebates
+from finance_sales_monthly
+where upper(brand_name) = 'OCREVUS'
+  and geography_level = 'NATIONAL'
+group by sales_month
+order by sales_month;</code></pre>
+        </div>
+      </details>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 2</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull Ocrevus sales by territory (ecosystem) for regional performance comparison</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull Ocrevus sales by territory (ecosystem) for regional performance comparison.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 3</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull top Ocrevus accounts (sites and corporate parents) by sales for account-level BRM insights</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull top Ocrevus accounts (sites and corporate parents) by sales for account-level BRM insights.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 4</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull competitive landscape data to compare Ocrevus vs. competitor product sales by territory</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull competitive landscape data to compare Ocrevus vs. competitor product sales by territory.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 5</span>
+      <span class="step-badge step-badge-sql"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>&nbsp;SQL</span>
+      <span class="step-desc">Pull gross-to-net bridge data from finance table for national financial summary</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Pull gross-to-net bridge data from finance table for national financial summary.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 6</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute national trend KPIs, period-over-period growth, gross-to-net waterfall, and moving averages</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute national trend KPIs, period-over-period growth, gross-to-net waterfall, and moving averages.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 7</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute territory-level performance rankings, growth rates, and index vs. national average for BRM territory comparison</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute territory-level performance rankings, growth rates, and index vs. national average for BRM territory comparison.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 8</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute market share and competitive positioning metrics for Ocrevus by territory</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute market share and competitive positioning metrics for Ocrevus by territory.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 9</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Compute top account analysis with concentration metrics, Kaiser vs. non-Kaiser split, and account-level rankings</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Compute top account analysis with concentration metrics, Kaiser vs. non-Kaiser split, and account-level rankings.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 10</span>
+      <span class="step-badge step-badge-python"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>&nbsp;Python</span>
+      <span class="step-desc">Build a BRM-ready integrated scorecard combining national KPIs, territory rankings, competitive share, and account consolidation</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Build a BRM-ready integrated scorecard combining national KPIs, territory rankings, competitive share, and account consolidation.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details class="step-item">
+    <summary class="step-row">
+      <span class="step-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <span class="step-num">Step 11</span>
+      <span class="step-badge step-badge-summary"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>&nbsp;Summary</span>
+      <span class="step-desc">Generate the full BRM meeting deck narrative with national and territory insights, competitive positioning, and account analysis</span>
+      <button class="step-edit" title="Edit step" onclick="event.preventDefault(); event.stopPropagation();">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </summary>
+    
+    <div class="step-detail">
+      <div class="step-detail-title">What this step does</div>
+      <div class="step-detail-grid compact">
+        <div class="step-detail-block wide">
+          <h4>Goal</h4>
+          <p>Generate the full BRM meeting deck narrative with national and territory insights, competitive positioning, and account analysis.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Input</h4>
+          <p>Uses the curated Ocrevus business view plus the outputs from earlier mission steps.</p>
+        </div>
+        <div class="step-detail-block">
+          <h4>Output</h4>
+          <p>Produces a reusable intermediate artifact for the BRM summary and deck narrative.</p>
+        </div>
+      </div>
+    </div>
+  </details></div>
+  </div>
+    </div>
+  </div>
+
+    </div><!-- /main-area -->
+
+  </div><!-- /shell -->
+</div><!-- /page -->
+
+<script>
+(function () {
+
+  // ── State ─────────────────────────────────────────────────────
+  var appState = { view: 'grid' };
+  var mainArea     = document.getElementById('main-area');
+  var artWrap      = document.getElementById('art-wrap');
+  var briefingView = document.getElementById('briefing-view');
+  var chatView     = document.getElementById('chat-view');
+  var bdTitleEl    = document.getElementById('bd-title-text');
+  var bdCrumbEl    = document.getElementById('bd-crumb-title');
+
+  function activateBriefingTab(pane) {
+    briefingView.querySelectorAll('.bd-tab').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === pane);
+    });
+    briefingView.querySelectorAll('.bd-pane').forEach(function (p) {
+      p.classList.toggle('active', p.getAttribute('data-pane') === pane);
+    });
+  }
+
+  function showView(v) {
+    appState.view = v;
+    // art-wrap is a block flex-child; '' removes inline override so CSS flex:1 takes over
+    artWrap.style.display      = (v === 'grid')     ? '' : 'none';
+    briefingView.style.display = (v === 'briefing') ? 'flex' : 'none';
+    chatView.style.display     = (v === 'chat')     ? 'flex' : 'none';
+    if (v === 'briefing') {
+      activateBriefingTab('summary');
+      var body = briefingView.querySelector('.bd-body');
+      if (body) body.scrollTop = 0;
+    }
+  }
+
+  // ── Nav: send variant messages to parent ──────────────────────
+  function nav(variant) {
+    window.parent.postMessage({ type: 'kaiya:variant', value: variant }, '*');
+  }
+  document.querySelectorAll('[data-action]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      var a = el.getAttribute('data-action');
+      if (a === 'go-home') nav('day30');
+      else if (a === 'architect') nav('architect');
+      else if (a === 'artifacts') nav('artifacts');
+      else if (a === 'day30') nav('day30');
+    });
+  });
+  document.querySelectorAll('.nav-item[data-action]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      nav(el.getAttribute('data-action'));
+    });
+  });
+
+  // ── Sidebar toggle ────────────────────────────────────────────
+  var sidebar = document.getElementById('sidebar');
+  var collapsed = true;
+  document.getElementById('nav-toggle').addEventListener('click', function () {
+    collapsed = !collapsed;
+    if (collapsed) {
+      sidebar.style.width = '56px';
+      sidebar.style.padding = '14px 8px';
+      sidebar.querySelectorAll('.nav-label-text, .nav-count').forEach(function(el){ el.style.display = 'none'; });
+      sidebar.querySelectorAll('.nav-item').forEach(function(el){ el.style.justifyContent = 'center'; el.style.gap = '0'; el.style.padding = '8px'; });
+      sidebar.querySelector('.sidebar-brand').style.justifyContent = 'center';
+    } else {
+      sidebar.style.width = '248px';
+      sidebar.style.padding = '18px 14px';
+      sidebar.querySelectorAll('.nav-label-text, .nav-count').forEach(function(el){ el.style.display = ''; });
+      sidebar.querySelectorAll('.nav-item').forEach(function(el){ el.style.justifyContent = ''; el.style.gap = '9px'; el.style.padding = '7px 10px'; });
+      sidebar.querySelector('.sidebar-brand').style.justifyContent = '';
+    }
+  });
+
+  // ── Type filter chips ─────────────────────────────────────────
+  document.querySelectorAll('.art-type-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('.art-type-chip').forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      var type = chip.getAttribute('data-type');
+      document.querySelectorAll('.art-card, .art-list-row').forEach(function (item) {
+        item.style.display = (type === 'all' || item.getAttribute('data-type') === type) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── Artifact tabs ─────────────────────────────────────────────
+  document.querySelectorAll('.art-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.art-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+
+  // ── Grid / list view toggle ───────────────────────────────────
+  var artGrid = document.getElementById('art-grid');
+  var artList = document.getElementById('art-list');
+  document.querySelectorAll('#art-view-toggle button[data-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#art-view-toggle button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      if (btn.getAttribute('data-view') === 'list') {
+        artGrid.style.display = 'none';
+        artList.style.display = 'flex';
+      } else {
+        artGrid.style.display = 'grid';
+        artList.style.display = 'none';
+      }
+    });
+  });
+
+  // ── Briefing card click → detail view ────────────────────────
+  document.querySelectorAll('.art-card[data-type="Briefing"]').forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      var title = card.querySelector('.card-title');
+      var t = title ? title.textContent.trim() : 'Briefing';
+      if (bdTitleEl) bdTitleEl.textContent = t;
+      if (bdCrumbEl) bdCrumbEl.textContent = t;
+      showView('briefing');
+    });
+  });
+  document.querySelectorAll('.art-list-row[data-type="Briefing"]').forEach(function (row) {
+    row.addEventListener('click', function () {
+      var title = row.querySelector('.list-title');
+      var t = title ? title.textContent.trim() : 'Briefing';
+      if (bdTitleEl) bdTitleEl.textContent = t;
+      if (bdCrumbEl) bdCrumbEl.textContent = t;
+      showView('briefing');
+    });
+  });
+
+  // ── Briefing detail tabs ──────────────────────────────────────
+  briefingView.querySelectorAll('.bd-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var pane = tab.getAttribute('data-tab');
+      activateBriefingTab(pane);
+      var body = briefingView.querySelector('.bd-body');
+      if (body) body.scrollTop = 0;
+    });
+  });
+
+  // ── Chat view tabs ────────────────────────────────────────────
+  chatView.querySelectorAll('.bd-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      chatView.querySelectorAll('.bd-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+
+  // ── Edit Steps / Edit Mission → chat view ────────────────────
+  function openChat() {
+    showView('chat');
+    // Sync the active tab in the steps panel
+    chatView.querySelectorAll('.bd-tab').forEach(function (t) { t.classList.remove('active'); });
+    var missionTab = chatView.querySelector('.bd-tab:nth-child(2)');
+    if (missionTab) missionTab.classList.add('active');
+  }
+  // Wire edit buttons using class selectors (no duplicate ID risk)
+  briefingView.querySelectorAll('.edit-steps-trigger, .edit-mission-trigger').forEach(function (btn) {
+    btn.addEventListener('click', openChat);
+  });
+
+  // ── Back navigation ───────────────────────────────────────────
+  var bdBack = document.getElementById('bd-back');
+  var cvBack = document.getElementById('cv-back');
+  if (bdBack) bdBack.addEventListener('click', function () { showView('grid'); });
+  if (cvBack) cvBack.addEventListener('click', function () { showView('briefing'); });
+
+  // ── Chat send ─────────────────────────────────────────────────
+  var cvInput = document.getElementById('cv-input');
+  var cvSend  = document.getElementById('cv-send');
+  var cvMsgs  = document.getElementById('cv-messages');
+
+  function sendChatMessage() {
+    var text = cvInput.value.trim();
+    if (!text) return;
+    var msgEl = document.createElement('div');
+    msgEl.className = 'cv-msg cv-msg-user';
+    var bubble = document.createElement('div');
+    bubble.className = 'cv-bubble cv-bubble-user';
+    bubble.textContent = text;
+    msgEl.appendChild(bubble);
+    cvMsgs.appendChild(msgEl);
+    cvInput.value = '';
+    cvMsgs.scrollTop = cvMsgs.scrollHeight;
+    // Simulate Kaiya response
+    setTimeout(function () {
+      var aiMsg = document.createElement('div');
+      aiMsg.className = 'cv-msg cv-msg-ai';
+      aiMsg.innerHTML = '<div class="cv-avatar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><div class="cv-ai-body"><div class="cv-bubble cv-bubble-ai">Understood. I have updated the mission plan to reflect your changes. Review the steps above and run when ready.</div></div>';
+      cvMsgs.appendChild(aiMsg);
+      cvMsgs.scrollTop = cvMsgs.scrollHeight;
+    }, 800);
+  }
+
+  if (cvSend) cvSend.addEventListener('click', sendChatMessage);
+  if (cvInput) {
+    cvInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+  }
+
+  // ── Initial view (set by caller via buildArtifactsHtml parameter) ──
+  var initialHash = window.location.hash ? window.location.hash.replace('#', '') : '';
+  if ('grid' !== 'grid') {
+    if (bdTitleEl) bdTitleEl.textContent = 'Pipeline coverage briefing';
+    if (bdCrumbEl) bdCrumbEl.textContent = 'Pipeline coverage briefing';
+    if ('grid' === 'chat') {
+      openChat(); // openChat calls showView('chat') internally
+    } else {
+      showView('briefing');
+    }
+  } else if (initialHash === 'summary' || initialHash === 'steps' || initialHash === 'triggers' || initialHash === 'outputs' || initialHash === 'history') {
+    if (bdTitleEl) bdTitleEl.textContent = 'Pipeline coverage briefing';
+    if (bdCrumbEl) bdCrumbEl.textContent = 'Pipeline coverage briefing';
+    showView('briefing');
+    activateBriefingTab(initialHash);
+  }
+  // grid is the default state — no showView call needed
+
+})();
+</script>
+
+</body>
+</html>
