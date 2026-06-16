@@ -1,46 +1,71 @@
+# Live Trading Dashboard
 
-  # Design Tellius Kaiya Home Page
+Real-time market dashboard overlaying US, European, and Asia-Pacific indices with OHLCV candlestick charts and volume.
 
-  This is a code bundle for Design Tellius Kaiya Home Page. The original project is available at https://www.figma.com/design/R6M7ZhYjRqx18umY1mDIki/Design-Tellius-Kaiya-Home-Page.
+## Quick Start
 
-  ## Running the code
+```bash
+# Create virtual environment and install deps
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/market_overlay_requirements.txt
 
-  Run `npm i` to install the dependencies.
+# Run the live dashboard server
+.venv/bin/python scripts/market_dashboard_server.py
+```
 
-  Run `npm run dev` to start the development server.
+Open http://127.0.0.1:8787
 
-  ## Market overlay utility
+## Features
 
-  To compare QQQ with Nikkei 225 and Hang Seng intraday moves:
+- **6 global indices**: QQQ (US), Nikkei 225 (Japan), Hang Seng (Hong Kong), DAX (Germany), FTSE 100 (UK), ASX 200 (Australia)
+- **Dual chart modes**:
+  - **Overlay**: Normalized multi-index comparison (rebased to 100)
+  - **Candlestick**: OHLC candles + volume sub-chart for any single symbol
+- **Intervals**: 5m, 15m, 30m, 1h, 2h bars
+- **Time range presets**: 2h, 4h, 8h, Full
+- **Pan/zoom**: Scroll to zoom, drag to pan
+- **Auto-refresh**: Configurable (1m, 5m, manual)
+- **Data source**: Yahoo Finance via `yfinance` (free, no API key)
+- **Fallback**: Uses cached CSV if live fetch fails
 
-  ```bash
-  python3 -m pip install -r scripts/market_overlay_requirements.txt
-  python3 scripts/market_overlay.py
-  ```
+## Chart Controls
 
-  The script writes CSV files and an interactive Plotly chart to `market-overlay-output/`.
-  Add CSI 300 or Nifty 50 with:
+| Control | Action |
+|---------|--------|
+| Overlay / Candlestick | Toggle chart mode |
+| Rebased 100 / Raw levels | Y-axis mode (overlay only) |
+| Symbol dropdown | Pick ticker for candlestick view |
+| 2h / 4h / 8h / Full | Quick time-range presets |
+| Scroll on chart | Zoom in/out |
+| Drag on chart | Pan left/right |
 
-  ```bash
-  python3 scripts/market_overlay.py --include "CSI 300" "Nifty 50"
-  ```
+## Project Structure
 
-  To open the live HTML dashboard:
+```
+Live-trading-dashboard/
+├── handoff/market-dashboard.html   # Frontend (vanilla JS, Canvas 2D)
+├── scripts/
+│   ├── market_dashboard_server.py  # HTTP server + Yahoo Finance API
+│   ├── market_overlay.py           # One-shot data dump + Plotly chart
+│   └── market_overlay_requirements.txt
+├── market-overlay-output/          # Generated CSVs + Plotly HTML
+└── .venv/                          # Virtual environment (create locally)
+```
 
-  ```bash
-  python3 scripts/market_dashboard_server.py
-  ```
+## Direct Interval Links
 
-  Then visit `http://127.0.0.1:8787`. The dashboard refreshes from Yahoo Finance through the local server and falls back to the latest generated CSV if the live request fails.
+- `http://127.0.0.1:8787/?interval=5m`
+- `http://127.0.0.1:8787/?interval=15m`
+- `http://127.0.0.1:8787/?interval=30m`
+- `http://127.0.0.1:8787/?interval=60m`
+- `http://127.0.0.1:8787/?interval=2h`
 
-  Direct interval links:
+## One-Shot Overlay Generator
 
-  - `http://127.0.0.1:8787/?interval=5m`
-  - `http://127.0.0.1:8787/?interval=15m`
-  - `http://127.0.0.1:8787/?interval=30m`
-  - `http://127.0.0.1:8787/?interval=60m`
-  - `http://127.0.0.1:8787/?interval=2h`
+```bash
+.venv/bin/python scripts/market_overlay.py
+# Optional: add CSI 300 or Nifty 50
+.venv/bin/python scripts/market_overlay.py --include "CSI 300" "Nifty 50"
+```
 
-  On the normalized overlay chart, scroll over the chart to zoom the x-axis down to a minimum 2-hour visible window, drag to pan left/right, or use the `Last 2h`, `Last 4h`, and `Full` buttons.
-  Use `Rebased 100` to compare cross-market shapes on one normalized y-axis, or `Raw levels` to show actual QQQ/index prices on the y-axis.
-  
+Outputs CSVs and interactive Plotly chart to `market-overlay-output/`.
