@@ -89,6 +89,21 @@ def pct_change(first, last):
     return (last / first - 1) * 100
 
 
+def cumulative_vwap(highs, lows, closes, volumes):
+    results = []
+    cum_pv = 0.0
+    cum_vol = 0.0
+    for high, low, close, volume in zip(highs, lows, closes, volumes):
+        if high is None or low is None or close is None or volume is None or volume <= 0:
+            results.append(None)
+            continue
+        typical = (high + low + close) / 3
+        cum_pv += typical * volume
+        cum_vol += volume
+        results.append(cum_pv / cum_vol if cum_vol > 0 else None)
+    return results
+
+
 def resolve_interval(interval):
     return INTERVALS.get(interval, INTERVALS["30m"])
 
@@ -169,6 +184,7 @@ def load_market_data(period, interval, include):
         lows = [finite(value) for value in td["Low"].tolist()]
         closes = [finite(value) for value in td["Close"].tolist()]
         volumes = [finite(value) for value in td["Volume"].tolist()]
+        vwaps = cumulative_vwap(highs, lows, closes, volumes)
         normalized = normalize(closes)
         non_null = [(i, value) for i, value in enumerate(closes) if value is not None]
         first = non_null[0][1] if non_null else None
@@ -200,6 +216,7 @@ def load_market_data(period, interval, include):
                         "close": closes[i],
                         "volume": volumes[i],
                         "norm": finite(normalized[i]),
+                        "vwap": finite(vwaps[i]),
                     }
                     for i in range(len(timestamps))
                     if closes[i] is not None

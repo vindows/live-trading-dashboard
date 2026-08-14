@@ -1102,7 +1102,50 @@
         }
       });
 
+      drawVwapLine(ctx, visible, x, yVal);
+
       drawViewLabel(minT, maxT, yMinP, yMaxP);
+    }
+
+    function drawVwapLine(ctx, visible, x, yVal) {
+      const vwapPoints = visible.filter((point) => Number.isFinite(point.vwap));
+      if (vwapPoints.length < 2) return;
+
+      ctx.save();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let started = false;
+      let prevTime = null;
+      visible.forEach((point) => {
+        if (!Number.isFinite(point.vwap)) {
+          prevTime = null;
+          started = false;
+          return;
+        }
+        const t = new Date(point.t).getTime();
+        const px = x(t);
+        const py = yVal(point.vwap);
+        if (!started || (prevTime !== null && t - prevTime > 60 * 60 * 1000)) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevTime = t;
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const last = vwapPoints[vwapPoints.length - 1];
+      const lastT = new Date(last.t).getTime();
+      const lastPx = x(lastT);
+      const lastPy = yVal(last.vwap);
+      ctx.font = "11px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillText("VWAP", Math.min(lastPx + 6, ctx.canvas.width - 52), lastPy - 4);
+      ctx.restore();
     }
 
     function drawVolumeChart(data) {
